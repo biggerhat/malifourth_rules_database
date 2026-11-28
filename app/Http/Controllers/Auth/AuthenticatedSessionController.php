@@ -27,13 +27,14 @@ class AuthenticatedSessionController extends Controller
     /**
      * Handle an incoming authentication request.
      */
-    public function store(LoginRequest $request): RedirectResponse
+    public function store(LoginRequest $request): RedirectResponse|\Symfony\Component\HttpFoundation\Response
     {
         $request->authenticate();
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('index', absolute: false));
+        // Full page load so the authenticated route table (admin routes) is injected.
+        return Inertia::location(redirect()->intended(route('index', absolute: false))->getTargetUrl());
     }
 
     /**

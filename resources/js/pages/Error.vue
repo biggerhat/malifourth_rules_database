@@ -56,10 +56,10 @@ const generalSearch = () => {
 
     <div class="min-h-[60vh] flex items-center justify-center px-4 py-10">
         <div class="w-full max-w-lg text-center">
-            <img src='/Images/page_banner_top.png' alt="" class="w-40 sm:w-48 mx-auto opacity-90" />
+            <img src='/Images/page_banner_top.webp' alt="" width="576" height="50" class="w-40 sm:w-48 mx-auto opacity-90" />
             <p class="text-[0.7rem] font-medium uppercase tracking-[0.18em] text-primary mt-2">Error {{ props.status }}</p>
             <h1 class="font-[family-name:var(--font-display)] text-3xl sm:text-4xl font-medium text-balance my-2">{{ content.title }}</h1>
-            <img src='/Images/page_banner_bottom.png' alt="" class="w-40 sm:w-48 mx-auto opacity-90" />
+            <img src='/Images/page_banner_bottom.webp' alt="" width="576" height="50" class="w-40 sm:w-48 mx-auto opacity-90" />
 
             <p class="text-muted-foreground mt-4 max-w-sm mx-auto">{{ content.message }}</p>
 

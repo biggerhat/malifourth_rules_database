@@ -4,7 +4,7 @@ import ParsedContent from "@/components/ParsedContent.vue";
 import ScrollToTop from "@/components/ScrollToTop.vue";
 import SeoHead from "@/components/SeoHead.vue";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { router } from "@inertiajs/vue3";
+import { Link, router } from "@inertiajs/vue3";
 import { computed, ref, watch } from "vue";
 import { ChevronLeft, ChevronRight } from 'lucide-vue-next';
 import {
@@ -137,9 +137,20 @@ const nextPageTitle = computed(() => {
     return props.pages.find(p => p.slug === props.next_page)?.title ?? null;
 });
 
-watch(pageParam, () => {
-    window.location.href = route('rules.page.view', pageParam.value);
+watch(pageParam, (slug) => {
+    if (slug && slug !== props.slug) {
+        router.visit(route('rules.page.view', slug));
+    }
 });
+
+const breadcrumbLd = computed(() => ({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Rules', item: route('rules.index') },
+        { '@type': 'ListItem', position: 2, name: props.title_text || props.title, item: route('rules.page.view', props.slug) },
+    ],
+}));
 </script>
 
 <template>
@@ -148,6 +159,8 @@ watch(pageParam, () => {
         :description="props.meta_description"
         :canonical="props.viewing_old_version ? props.current_version_url : null"
         :noindex="props.viewing_old_version"
+        og-type="article"
+        :json-ld="props.viewing_old_version ? null : breadcrumbLd"
     />
 
     <div class="px-2 sm:px-4 lg:px-2 text-foreground leading-6 text-md" :class="props.viewing_old_version ? 'max-w-5xl mx-auto' : 'grid grid-cols-1 lg:grid-cols-8 lg:gap-2 print:grid-cols-1! print:gap-0!'">
@@ -190,9 +203,9 @@ watch(pageParam, () => {
                 </Select>
             </div>
             <div class="w-full max-w-2xl mx-auto text-center py-4">
-                <img src='/Images/page_banner_top.png' alt="" class="w-40 sm:w-48 mx-auto opacity-90" />
+                <img src='/Images/page_banner_top.webp' alt="" width="576" height="50" class="w-40 sm:w-48 mx-auto opacity-90" />
                 <h1 class="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-medium text-balance my-1" v-html="props.title"></h1>
-                <img src='/Images/page_banner_bottom.png' alt="" class="w-40 sm:w-48 mx-auto opacity-90" />
+                <img src='/Images/page_banner_bottom.webp' alt="" width="576" height="50" class="w-40 sm:w-48 mx-auto opacity-90" />
                 <div v-if="props.book_page_numbers" class="mt-2 text-[0.65rem] font-medium uppercase tracking-[0.18em] text-muted-foreground">
                     {{ props.book_page_numbers }}
                 </div>
@@ -201,21 +214,27 @@ watch(pageParam, () => {
                 <ParsedContent :content="props.content" />
             </div>
             <div v-if="!props.viewing_old_version" class="flex flex-col sm:flex-row items-stretch border rounded-lg mt-8 mb-4 divide-y sm:divide-y-0 sm:divide-x print:hidden">
-                <button
-                    @click="router.get(route('rules.page.view', props.previous_page))"
-                    :disabled="!previous_page"
-                    class="flex-1 flex items-center gap-2 p-3 sm:p-4 hover:bg-muted/50 transition text-left disabled:opacity-40 disabled:pointer-events-none"
+                <component
+                    :is="previous_page ? Link : 'div'"
+                    :href="previous_page ? route('rules.page.view', previous_page) : undefined"
+                    rel="prev"
+                    :aria-disabled="!previous_page"
+                    class="flex-1 flex items-center gap-2 p-3 sm:p-4 hover:bg-muted/50 transition text-left"
+                    :class="{ 'opacity-40 pointer-events-none': !previous_page }"
                 >
                     <ChevronLeft class="size-5 shrink-0" />
                     <div class="min-w-0">
                         <div class="text-xs text-muted-foreground">Previous</div>
                         <div class="text-sm font-medium truncate" v-html="previousPageTitle"></div>
                     </div>
-                </button>
-                <button
-                    @click="router.get(route('rules.page.view', props.next_page))"
-                    :disabled="!next_page"
-                    class="flex-1 flex items-center sm:justify-end gap-2 p-3 sm:p-4 hover:bg-muted/50 transition sm:text-right disabled:opacity-40 disabled:pointer-events-none"
+                </component>
+                <component
+                    :is="next_page ? Link : 'div'"
+                    :href="next_page ? route('rules.page.view', next_page) : undefined"
+                    rel="next"
+                    :aria-disabled="!next_page"
+                    class="flex-1 flex items-center sm:justify-end gap-2 p-3 sm:p-4 hover:bg-muted/50 transition sm:text-right"
+                    :class="{ 'opacity-40 pointer-events-none': !next_page }"
                 >
                     <ChevronRight class="size-5 shrink-0 sm:hidden" />
                     <div class="min-w-0">
@@ -223,7 +242,7 @@ watch(pageParam, () => {
                         <div class="text-sm font-medium truncate" v-html="nextPageTitle"></div>
                     </div>
                     <ChevronRight class="size-5 shrink-0 hidden sm:block" />
-                </button>
+                </component>
             </div>
 
             <ContentReferences

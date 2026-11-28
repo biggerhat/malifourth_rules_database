@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SeoHead from "@/components/SeoHead.vue"
 import { router } from "@inertiajs/vue3"
 import { Link } from "@inertiajs/vue3"
 import { computed } from "vue"
@@ -97,6 +98,7 @@ function highlightSnippet(snippet: string): string {
 </script>
 
 <template>
+    <SeoHead :title="props.query ? `Search: ${props.query}` : 'Search'" noindex />
     <div class="max-w-4xl mx-auto px-2 sm:px-4 py-6 space-y-6">
         <div>
             <h1 class="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-medium text-balance">Search results for &ldquo;{{ props.query }}&rdquo;</h1>

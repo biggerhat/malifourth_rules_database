@@ -7,7 +7,12 @@
         {{-- Inline script to detect system dark mode preference and apply it immediately --}}
         <script>
             (function() {
-                const appearance = '{{ $appearance ?? "system" }}';
+                // A stored client preference wins over the server default, avoiding a theme flash.
+                let stored = null;
+                try { stored = localStorage.getItem('appearance'); } catch (e) {}
+                const appearance = stored || '{{ $appearance ?? "dark" }}';
+
+                document.documentElement.classList.toggle('dark', appearance === 'dark');
 
                 if (appearance === 'system') {
                     const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -36,12 +41,16 @@
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600|cormorant-garamond:500,600,700&display=swap" rel="stylesheet" />
+        <link rel="preload" href="/font/web/instrument-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+        <link rel="preload" href="/font/web/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+
+        <meta name="theme-color" content="#16120e">
+        <meta property="og:site_name" content="{{ config('app.name') }}">
+        <meta property="og:locale" content="en_US">
 
         <link rel="alternate" type="application/rss+xml" title="{{ config('app.name') }} — Changelog" href="{{ route('changelog.feed') }}">
 
-        @routes
+        @routes(auth()->check() ? null : 'public')
         @vite(['resources/js/app.ts'])
         @inertiaHead
     </head>

@@ -2,7 +2,8 @@ import '../css/app.css';
 
 import { createInertiaApp, Head, Link } from '@inertiajs/vue3';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { createApp, h } from 'vue/dist/vue.esm-bundler';
+import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
+import { createApp, h } from 'vue';
 import { ZiggyVue } from 'ziggy-js';
 import { initializeTheme } from './composables/useAppearance';
 
@@ -16,11 +17,11 @@ createInertiaApp({
 
         return `${title} - ${appName}`;
     },
-    resolve: name => {
-        const pages = import.meta.glob('./pages/**/*.vue', { eager: true })
-        const page = pages[`./pages/${name}.vue`]
-        page.default.layout = page.default.layout || AppLayout
-        return page
+    // Lazy: each page (and the whole Admin area) is its own chunk instead of one 1.2MB bundle.
+    resolve: async (name) => {
+        const page: any = await resolvePageComponent(`./pages/${name}.vue`, import.meta.glob('./pages/**/*.vue'));
+        page.default.layout = page.default.layout || AppLayout;
+        return page;
     },
     setup({ el, App, props, plugin }) {
         createApp({ render: () => h(App, props) })

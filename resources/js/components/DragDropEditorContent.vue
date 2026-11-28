@@ -46,7 +46,7 @@ const props = defineProps({
 
 const UnknownTag = {
     props: ['text'],
-    template: `<span style="color: red;">[Unknown tag]</span>`,
+    render: () => h('span', { style: 'color: red;' }, '[Unknown tag]'),
 };
 
 function resolveComponent(item) {

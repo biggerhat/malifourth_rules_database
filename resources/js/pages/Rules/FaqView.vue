@@ -55,6 +55,22 @@ const props = defineProps({
     }
 });
 
+const faqLd = computed(() => {
+    if (!props.faq || props.viewing_old_version || !props.faq.answer_text) return null;
+
+    return {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: [
+            {
+                '@type': 'Question',
+                name: props.faq.title_text,
+                acceptedAnswer: { '@type': 'Answer', text: props.faq.answer_text },
+            },
+        ],
+    };
+});
+
 const isListMode = !props.faq && props.categories;
 
 const searchQuery = ref('');
@@ -118,6 +134,7 @@ onMounted(() => {
         :description="props.faq ? props.faq.meta_description : null"
         :canonical="props.viewing_old_version ? props.current_version_url : null"
         :noindex="props.viewing_old_version"
+        :json-ld="faqLd"
     />
 
     <div

@@ -46,3 +46,14 @@ it('caches wyrd news and survives upstream failure', function () {
     WyrdNews::fetchLatest();
     Http::assertSentCount(1);
 });
+
+it('sends a report-only CSP and emits the nonce on the inline theme script', function () {
+    Http::fake();
+    $response = $this->get(route('index'));
+
+    $csp = $response->headers->get('Content-Security-Policy-Report-Only');
+    expect($csp)->toContain("default-src 'self'")->and($csp)->toMatch('/nonce-([A-Za-z0-9]{40})/');
+
+    preg_match('/nonce-([A-Za-z0-9]{40})/', $csp, $m);
+    $response->assertSee('nonce="'.$m[1].'"', false);
+});

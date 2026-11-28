@@ -10,18 +10,17 @@ use App\Models\Strategy;
 use App\Services\ContentBuilder\ContentBuilder;
 use App\Services\ContentReferencesService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 
 class GainingGroundsController extends Controller
 {
     public function index(Request $request)
     {
-        $seasons = Season::whereNotNull('published_at')
+        $seasons = $this->seasonList();
+        $latestSeason = Season::whereNotNull('published_at')
             ->whereNull('newest')
             ->orderByDesc('published_at')
-            ->get();
-
-        $latestSeason = $seasons->first();
-        $latestSeason?->loadMissing('publishedBy');
+            ->first();
 
         if (! $latestSeason) {
             return inertia('Rules/GainingGrounds/Index', [
@@ -34,76 +33,9 @@ class GainingGroundsController extends Controller
             ]);
         }
 
-        $seasonList = $seasons->map(fn (Season $season) => [
-            'id' => $season->id,
-            'title' => $season->title,
-            'slug' => $season->slug,
-        ]);
+        $latestSeason->loadMissing('publishedBy');
 
-        $seasonPages = SeasonPage::where('season_id', $latestSeason->id)
-            ->whereNotNull('published_at')
-            ->whereNull('newest')
-            ->orderBy('sort_order')
-            ->get()
-            ->map(fn (SeasonPage $page) => [
-                'id' => $page->id,
-                'title' => $page->title,
-                'slug' => $page->slug,
-                'sort_order' => $page->sort_order,
-            ]);
-
-        if ($seasonPages->isNotEmpty()) {
-            $firstPage = SeasonPage::where('season_id', $latestSeason->id)
-                ->whereNotNull('published_at')
-                ->whereNull('newest')
-                ->orderBy('sort_order')
-                ->first();
-            $content = (new ContentBuilder($firstPage->content ?? ''))->getFullyHydratedContent();
-        } else {
-            $content = (new ContentBuilder($latestSeason->content ?? ''))->getFullyHydratedContent();
-        }
-
-        $strategies = Strategy::where('season_id', $latestSeason->id)
-            ->whereNotNull('published_at')
-            ->whereNull('newest')
-            ->orderBy('title')
-            ->get()
-            ->map(fn (Strategy $strategy) => [
-                'id' => $strategy->id,
-                'title' => $strategy->title,
-                'slug' => $strategy->slug,
-                'suit' => $strategy->suit?->value,
-                'suit_label' => $strategy->suit?->label(),
-                'front_image' => $strategy->front_image,
-            ]);
-
-        $schemes = Scheme::where('season_id', $latestSeason->id)
-            ->whereNotNull('published_at')
-            ->whereNull('newest')
-            ->orderBy('title')
-            ->get()
-            ->map(fn (Scheme $scheme) => [
-                'id' => $scheme->id,
-                'title' => $scheme->title,
-                'slug' => $scheme->slug,
-                'front_image' => $scheme->front_image,
-            ]);
-
-        return inertia('Rules/GainingGrounds/Index', [
-            'seasons' => $seasonList,
-            'season' => [
-                'title' => $latestSeason->title,
-                'slug' => $latestSeason->slug,
-                'content' => $content,
-                'url' => $latestSeason->url,
-                'published_at' => $latestSeason->published_at->format('m-d-Y'),
-                'published_by' => $latestSeason->publishedBy?->name,
-            ],
-            'strategies' => $strategies,
-            'schemes' => $schemes,
-            'seasonPages' => $seasonPages,
-            'references' => ContentReferencesService::getForModel($latestSeason),
-        ]);
+        return $this->renderSeason('Rules/GainingGrounds/Index', $latestSeason, $seasons);
     }
 
     public function viewSeason(Request $request, Season $season)
@@ -115,7 +47,53 @@ class GainingGroundsController extends Controller
             return response('', 404);
         }
 
-        $seasons = Season::whereNotNull('published_at')
+        return $this->renderSeason('Rules/GainingGrounds/SeasonView', $season, $this->seasonList());
+    }
+
+    /**
+     * Shared payload for the Gaining Grounds landing page and a specific season page.
+     *
+     * @param  Collection<int, mixed>  $seasons
+     */
+    private function renderSeason(string $component, Season $season, Collection $seasons)
+    {
+        $seasonPages = SeasonPage::where('season_id', $season->id)
+            ->whereNotNull('published_at')
+            ->whereNull('newest')
+            ->orderBy('sort_order')
+            ->get();
+
+        // A season with sub-pages shows its first page as the landing content.
+        $source = $seasonPages->isNotEmpty() ? ($seasonPages->first()->content ?? '') : ($season->content ?? '');
+
+        return inertia($component, [
+            'seasons' => $seasons,
+            'season' => [
+                'title' => $season->title,
+                'slug' => $season->slug,
+                'content' => (new ContentBuilder($source))->getFullyHydratedContent(),
+                'url' => $season->url,
+                'published_at' => $season->published_at->format('m-d-Y'),
+                'published_by' => $season->publishedBy?->name,
+            ],
+            'strategies' => $this->strategyList($season),
+            'schemes' => $this->schemeList($season),
+            'seasonPages' => $seasonPages->map(fn (SeasonPage $page) => [
+                'id' => $page->id,
+                'title' => $page->title,
+                'slug' => $page->slug,
+                'sort_order' => $page->sort_order,
+            ]),
+            'references' => ContentReferencesService::getForModel($season),
+        ]);
+    }
+
+    /**
+     * @return Collection<int, mixed>
+     */
+    private function seasonList(): Collection
+    {
+        return Season::whereNotNull('published_at')
             ->whereNull('newest')
             ->orderByDesc('published_at')
             ->get()
@@ -124,31 +102,14 @@ class GainingGroundsController extends Controller
                 'title' => $s->title,
                 'slug' => $s->slug,
             ]);
+    }
 
-        $seasonPages = SeasonPage::where('season_id', $season->id)
-            ->whereNotNull('published_at')
-            ->whereNull('newest')
-            ->orderBy('sort_order')
-            ->get()
-            ->map(fn (SeasonPage $page) => [
-                'id' => $page->id,
-                'title' => $page->title,
-                'slug' => $page->slug,
-                'sort_order' => $page->sort_order,
-            ]);
-
-        if ($seasonPages->isNotEmpty()) {
-            $firstPage = SeasonPage::where('season_id', $season->id)
-                ->whereNotNull('published_at')
-                ->whereNull('newest')
-                ->orderBy('sort_order')
-                ->first();
-            $content = (new ContentBuilder($firstPage->content ?? ''))->getFullyHydratedContent();
-        } else {
-            $content = (new ContentBuilder($season->content ?? ''))->getFullyHydratedContent();
-        }
-
-        $strategies = Strategy::where('season_id', $season->id)
+    /**
+     * @return Collection<int, mixed>
+     */
+    private function strategyList(Season $season): Collection
+    {
+        return Strategy::where('season_id', $season->id)
             ->whereNotNull('published_at')
             ->whereNull('newest')
             ->orderBy('title')
@@ -161,8 +122,14 @@ class GainingGroundsController extends Controller
                 'suit_label' => $strategy->suit?->label(),
                 'front_image' => $strategy->front_image,
             ]);
+    }
 
-        $schemes = Scheme::where('season_id', $season->id)
+    /**
+     * @return Collection<int, mixed>
+     */
+    private function schemeList(Season $season): Collection
+    {
+        return Scheme::where('season_id', $season->id)
             ->whereNotNull('published_at')
             ->whereNull('newest')
             ->orderBy('title')
@@ -173,22 +140,6 @@ class GainingGroundsController extends Controller
                 'slug' => $scheme->slug,
                 'front_image' => $scheme->front_image,
             ]);
-
-        return inertia('Rules/GainingGrounds/SeasonView', [
-            'seasons' => $seasons,
-            'season' => [
-                'title' => $season->title,
-                'slug' => $season->slug,
-                'content' => $content,
-                'url' => $season->url,
-                'published_at' => $season->published_at->format('m-d-Y'),
-                'published_by' => $season->publishedBy?->name,
-            ],
-            'strategies' => $strategies,
-            'schemes' => $schemes,
-            'seasonPages' => $seasonPages,
-            'references' => ContentReferencesService::getForModel($season),
-        ]);
     }
 
     public function viewStrategy(Request $request, Strategy $strategy)
@@ -279,38 +230,13 @@ class GainingGroundsController extends Controller
             return response('', 404);
         }
 
-        $strategies = Strategy::where('season_id', $season->id)
-            ->whereNotNull('published_at')
-            ->whereNull('newest')
-            ->orderBy('title')
-            ->get()
-            ->map(fn (Strategy $strategy) => [
-                'id' => $strategy->id,
-                'title' => $strategy->title,
-                'slug' => $strategy->slug,
-                'suit_label' => $strategy->suit?->label(),
-                'front_image' => $strategy->front_image,
-            ]);
-
-        $schemes = Scheme::where('season_id', $season->id)
-            ->whereNotNull('published_at')
-            ->whereNull('newest')
-            ->orderBy('title')
-            ->get()
-            ->map(fn (Scheme $scheme) => [
-                'id' => $scheme->id,
-                'title' => $scheme->title,
-                'slug' => $scheme->slug,
-                'front_image' => $scheme->front_image,
-            ]);
-
         return inertia('Rules/GainingGrounds/PoolPrint', [
             'season' => [
                 'title' => $season->title,
                 'slug' => $season->slug,
             ],
-            'strategies' => $strategies,
-            'schemes' => $schemes,
+            'strategies' => $this->strategyList($season),
+            'schemes' => $this->schemeList($season),
         ]);
     }
 

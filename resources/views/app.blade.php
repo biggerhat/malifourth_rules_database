@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
         {{-- Inline script to detect system dark mode preference and apply it immediately --}}
-        <script>
+        <script nonce="{{ request()->attributes->get('csp-nonce') }}">
             (function() {
                 // A stored client preference wins over the server default, avoiding a theme flash.
                 let stored = null;
@@ -50,7 +50,7 @@
 
         <link rel="alternate" type="application/rss+xml" title="{{ config('app.name') }} — Changelog" href="{{ route('changelog.feed') }}">
 
-        @routes(auth()->check() ? null : 'public')
+        @routes(auth()->check() ? null : 'public', request()->attributes->get('csp-nonce'))
         @vite(['resources/js/app.ts'])
         @inertiaHead
     </head>

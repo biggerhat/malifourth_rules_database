@@ -1,17 +1,10 @@
-<script setup lang='ts'>
+<script setup lang="ts">
 import { onMounted, ref } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import { useUnsavedChangesWarning } from '@/composables/useUnsavedChangesWarning';
 import axios from 'axios';
 import { Button } from '@/components/ui/button';
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardFooter,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import {
     Drawer,
     DrawerClose,
@@ -24,14 +17,14 @@ import {
 } from '@/components/ui/drawer';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import InputError from '@/components/InputError.vue';
 import { CircleX, Eye, Plus, Trash2 } from 'lucide-vue-next';
-import { Textarea } from '@/components/ui/textarea'
+import { Textarea } from '@/components/ui/textarea';
 import SimpleRichTextarea from '@/components/SimpleRichTextarea.vue';
 import { hasPermission } from '@/composables/hasPermission';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import CardErrataView from '@/pages/Errata/CardErrata/CardErrataView.vue';
 
 const props = defineProps({
@@ -40,22 +33,22 @@ const props = defineProps({
         required: false,
         default() {
             return null;
-        }
+        },
     },
     batches: {
         type: [Object, Array],
         required: false,
         default() {
             return {};
-        }
+        },
     },
     faction_options: {
         type: Array,
         required: false,
         default() {
             return [];
-        }
-    }
+        },
+    },
 });
 
 function makeEmptyEntry() {
@@ -91,11 +84,11 @@ onMounted(() => {
     form.existing_front_image = props.cardErrata?.front_image ?? null;
     form.existing_back_image = props.cardErrata?.back_image ?? null;
     form.internal_notes = props.cardErrata?.internal_notes ?? '';
-    form.change_notes = props.cardErrata?.published_at ? '' : props.cardErrata?.approval?.change_notes ?? '';
-    form.batch_id = props.cardErrata?.published_at ? null : props.cardErrata?.batch_id ?? null;
+    form.change_notes = props.cardErrata?.published_at ? '' : (props.cardErrata?.approval?.change_notes ?? '');
+    form.batch_id = props.cardErrata?.published_at ? null : (props.cardErrata?.batch_id ?? null);
 
     if (props.cardErrata?.entries?.length) {
-        form.entries = props.cardErrata.entries.map(entry => ({
+        form.entries = props.cardErrata.entries.map((entry) => ({
             what_changed: entry.what_changed ?? '',
             what_it_was: entry.what_it_was ?? '',
             what_it_is_now: entry.what_it_is_now ?? '',
@@ -114,25 +107,27 @@ const removeEntry = (index) => {
 const previewData = ref(null);
 
 const fetchPreviewData = () => {
-    axios.post(route('admin.card-errata.preview'), {
-        card_name: form.card_name,
-        faction: form.faction,
-        entries: form.entries.map((entry) => ({
-            what_changed: entry.what_changed,
-            what_it_was: entry.what_it_was,
-            what_it_is_now: entry.what_it_is_now,
-        })),
-    }).then((response) => {
-        previewData.value = {
-            ...JSON.parse(JSON.stringify(response.data)),
+    axios
+        .post(route('admin.card-errata.preview'), {
+            card_name: form.card_name,
             faction: form.faction,
-            slug: props.cardErrata?.slug ?? '',
-            front_image: form.front_image ? URL.createObjectURL(form.front_image) : form.existing_front_image,
-            back_image: form.back_image ? URL.createObjectURL(form.back_image) : form.existing_back_image,
-            published_at: props.cardErrata?.published_at ?? null,
-            published_by: props.cardErrata?.published_by ?? null,
-        };
-    });
+            entries: form.entries.map((entry) => ({
+                what_changed: entry.what_changed,
+                what_it_was: entry.what_it_was,
+                what_it_is_now: entry.what_it_is_now,
+            })),
+        })
+        .then((response) => {
+            previewData.value = {
+                ...JSON.parse(JSON.stringify(response.data)),
+                faction: form.faction,
+                slug: props.cardErrata?.slug ?? '',
+                front_image: form.front_image ? URL.createObjectURL(form.front_image) : form.existing_front_image,
+                back_image: form.back_image ? URL.createObjectURL(form.back_image) : form.existing_back_image,
+                published_at: props.cardErrata?.published_at ?? null,
+                published_by: props.cardErrata?.published_by ?? null,
+            };
+        });
 };
 
 const { markSubmitting } = useUnsavedChangesWarning(form);
@@ -155,8 +150,10 @@ const submitCardErrata = () => {
             <CardTitle>Card Errata Form</CardTitle>
             <CardDescription>
                 Create and Edit Card Errata Information
-                <span class="text-destructive" v-if="!props.cardErrata"><br />Make sure you want an entirely NEW card. <br />
-                    If you just want to add more errata to an existing card, you need to edit it.</span>
+                <span class="text-destructive" v-if="!props.cardErrata"
+                    ><br />Make sure you want an entirely NEW card. <br />
+                    If you just want to add more errata to an existing card, you need to edit it.</span
+                >
             </CardDescription>
         </CardHeader>
         <CardContent>
@@ -168,7 +165,7 @@ const submitCardErrata = () => {
                         <TabsTrigger value="notes">Notes</TabsTrigger>
                     </TabsList>
                     <TabsContent value="details" force-mount class="data-[state=inactive]:hidden">
-                        <div class="grid items-center w-full gap-4 pt-4">
+                        <div class="grid w-full items-center gap-4 pt-4">
                             <div class="flex flex-col space-y-1.5">
                                 <Label for="faction">Faction</Label>
                                 <div class="flex">
@@ -182,13 +179,22 @@ const submitCardErrata = () => {
                                             </SelectItem>
                                         </SelectContent>
                                     </Select>
-                                    <CircleX class="text-destructive my-auto ml-2" v-if="form.faction" @click="form.faction = null" />
+                                    <CircleX class="my-auto ml-2 text-destructive" v-if="form.faction" @click="form.faction = null" />
                                 </div>
                                 <InputError :message="form.errors.faction" />
                             </div>
                             <div class="flex flex-col space-y-1.5">
                                 <Label for="card_name">Card Effected</Label>
-                                <Input id="card_name" type="text" required autofocus :tabindex="1" autocomplete="off" v-model="form.card_name" placeholder="Card Name" />
+                                <Input
+                                    id="card_name"
+                                    type="text"
+                                    required
+                                    autofocus
+                                    :tabindex="1"
+                                    autocomplete="off"
+                                    v-model="form.card_name"
+                                    placeholder="Card Name"
+                                />
                                 <InputError :message="form.errors.card_name" />
                             </div>
                             <div class="flex flex-col space-y-1.5" v-if="form.existing_front_image">
@@ -197,7 +203,12 @@ const submitCardErrata = () => {
                             </div>
                             <div class="flex flex-col space-y-1.5">
                                 <Label for="front_image">{{ form.existing_front_image ? 'New ' : '' }}Front Image</Label>
-                                <Input id="front_image" type="file" accept=".jpeg,.jpg,.png,.webp" @input="form.front_image = $event.target.files[0]" />
+                                <Input
+                                    id="front_image"
+                                    type="file"
+                                    accept=".jpeg,.jpg,.png,.webp"
+                                    @input="form.front_image = $event.target.files[0]"
+                                />
                                 <InputError :message="form.errors.front_image" />
                             </div>
                             <div class="flex flex-col space-y-1.5" v-if="form.existing_back_image">
@@ -212,7 +223,7 @@ const submitCardErrata = () => {
                         </div>
                     </TabsContent>
                     <TabsContent value="entries" force-mount class="data-[state=inactive]:hidden">
-                        <div class="grid items-center w-full gap-4 pt-4">
+                        <div class="grid w-full items-center gap-4 pt-4">
                             <Card v-for="(entry, index) in form.entries" :key="index" class="border-2">
                                 <CardHeader class="flex flex-row items-center justify-between">
                                     <CardTitle class="text-base">Errata {{ index + 1 }}</CardTitle>
@@ -221,10 +232,14 @@ const submitCardErrata = () => {
                                     </Button>
                                 </CardHeader>
                                 <CardContent>
-                                    <div class="grid items-center w-full gap-4">
+                                    <div class="grid w-full items-center gap-4">
                                         <div class="flex flex-col space-y-1.5">
                                             <Label :for="`what_changed_${index}`">What Was Changed</Label>
-                                            <SimpleRichTextarea :id="`what_changed_${index}`" v-model="entry.what_changed" placeholder="What was changed" />
+                                            <SimpleRichTextarea
+                                                :id="`what_changed_${index}`"
+                                                v-model="entry.what_changed"
+                                                placeholder="What was changed"
+                                            />
                                             <InputError :message="form.errors[`entries.${index}.what_changed`]" />
                                         </div>
                                         <div class="flex flex-col space-y-1.5">
@@ -234,21 +249,26 @@ const submitCardErrata = () => {
                                         </div>
                                         <div class="flex flex-col space-y-1.5">
                                             <Label :for="`what_it_is_now_${index}`">What It Is Now</Label>
-                                            <SimpleRichTextarea :id="`what_it_is_now_${index}`" v-model="entry.what_it_is_now" placeholder="What it is now" />
+                                            <SimpleRichTextarea
+                                                :id="`what_it_is_now_${index}`"
+                                                v-model="entry.what_it_is_now"
+                                                placeholder="What it is now"
+                                            />
                                             <InputError :message="form.errors[`entries.${index}.what_it_is_now`]" />
                                         </div>
                                     </div>
                                 </CardContent>
                             </Card>
-                            <Button type="button" variant="outline" @click="addEntry">
-                                <Plus class="h-4 w-4 mr-1" /> Add Another Errata
-                            </Button>
+                            <Button type="button" variant="outline" @click="addEntry"> <Plus class="mr-1 h-4 w-4" /> Add Another Errata </Button>
                             <InputError :message="form.errors.entries" />
                         </div>
                     </TabsContent>
                     <TabsContent value="notes" force-mount class="data-[state=inactive]:hidden">
-                        <div class="grid items-center w-full gap-4 pt-4">
-                            <div class="flex flex-col space-y-1.5" v-if="(props.cardErrata && props.cardErrata?.published_at) || props.cardErrata?.approval?.change_notes">
+                        <div class="grid w-full items-center gap-4 pt-4">
+                            <div
+                                class="flex flex-col space-y-1.5"
+                                v-if="(props.cardErrata && props.cardErrata?.published_at) || props.cardErrata?.approval?.change_notes"
+                            >
                                 <Label for="change_notes">Change Notes</Label>
                                 <Textarea class="min-h-24" id="change_notes" v-model="form.change_notes" placeholder="What changed in this update" />
                                 <InputError :message="form.errors.change_notes" />
@@ -264,23 +284,19 @@ const submitCardErrata = () => {
             </form>
         </CardContent>
         <CardFooter>
-            <div class="flex ml-auto my-auto">
+            <div class="my-auto ml-auto flex">
                 <Drawer>
                     <DrawerTrigger as-child>
-                        <Button variant="outline" class="mx-2" @click="fetchPreviewData()">
-                            <Eye class="h-4 w-4" /> Preview
-                        </Button>
+                        <Button variant="outline" class="mx-2" @click="fetchPreviewData()"> <Eye class="h-4 w-4" /> Preview </Button>
                     </DrawerTrigger>
                     <DrawerContent>
-                        <div class="mx-auto w-full mt-2 container overflow-y-auto">
+                        <div class="container mx-auto mt-2 w-full overflow-y-auto">
                             <DrawerDescription>
                                 <CardErrataView v-if="previewData" v-bind="previewData" />
                             </DrawerDescription>
                             <DrawerFooter>
                                 <DrawerClose as-child>
-                                    <Button type="button" class="mx-auto w-25" variant="destructive">
-                                        Close
-                                    </Button>
+                                    <Button type="button" class="mx-auto w-25" variant="destructive"> Close </Button>
                                 </DrawerClose>
                             </DrawerFooter>
                         </div>
@@ -290,12 +306,12 @@ const submitCardErrata = () => {
                     <DrawerTrigger>
                         <Button>{{ props.cardErrata ? 'Update' : 'Create' }} Card Errata</Button>
                     </DrawerTrigger>
-                    <DrawerContent class="max-w-lg mx-auto">
+                    <DrawerContent class="mx-auto max-w-lg">
                         <DrawerHeader>
                             <DrawerTitle>{{ props.cardErrata ? 'Update' : 'Create' }} Card Errata</DrawerTitle>
                             <DrawerDescription>
-                                <div class="mx-auto max-w-lg mt-2 container overflow-y-auto">
-                                    <div class="flex mb-4">
+                                <div class="container mx-auto mt-2 max-w-lg overflow-y-auto">
+                                    <div class="mb-4 flex">
                                         <Select id="batch" v-model="form.batch_id">
                                             <SelectTrigger class="w-full">
                                                 <SelectValue placeholder="Select Batch" />
@@ -306,13 +322,13 @@ const submitCardErrata = () => {
                                                 </SelectItem>
                                             </SelectContent>
                                         </Select>
-                                        <CircleX class="text-destructive my-auto ml-2" v-if="form.batch_id" @click="form.batch_id = null" />
+                                        <CircleX class="my-auto ml-2 text-destructive" v-if="form.batch_id" @click="form.batch_id = null" />
                                     </div>
-                                    <div class="flex items-center mb-4 space-x-2" v-if="hasPermission('approve_card_errata')">
+                                    <div class="mb-4 flex items-center space-x-2" v-if="hasPermission('approve_card_errata')">
                                         <Switch id="approve-directly" v-model="form.approve_directly" />
                                         <Label for="approve-directly">Approve Directly</Label>
                                     </div>
-                                    <div class="flex items-center mb-4 space-x-2" v-if="hasPermission('publish_card_errata')">
+                                    <div class="mb-4 flex items-center space-x-2" v-if="hasPermission('publish_card_errata')">
                                         <Switch id="publish-directly" v-model="form.publish_directly" />
                                         <Label for="publish-directly">Publish Directly</Label>
                                     </div>
@@ -322,17 +338,13 @@ const submitCardErrata = () => {
                         <DrawerFooter class="container grid grid-cols-2">
                             <Button @click="submitCardErrata">Submit</Button>
                             <DrawerClose>
-                                <Button variant="destructive" class="w-full">
-                                    Cancel
-                                </Button>
+                                <Button variant="destructive" class="w-full"> Cancel </Button>
                             </DrawerClose>
                         </DrawerFooter>
                     </DrawerContent>
                 </Drawer>
                 <div class="ml-2">
-                    <Button @click="back()" class="bg-destructive my-auto">
-                        Cancel
-                    </Button>
+                    <Button @click="back()" class="my-auto bg-destructive"> Cancel </Button>
                 </div>
             </div>
         </CardFooter>

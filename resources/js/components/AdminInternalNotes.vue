@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Info } from "lucide-vue-next";
-import Button from "@/components/ui/button/Button.vue";
+import { Info } from 'lucide-vue-next';
+import Button from '@/components/ui/button/Button.vue';
 import {
     Drawer,
     DrawerClose,
@@ -10,7 +10,7 @@ import {
     DrawerHeader,
     DrawerTitle,
     DrawerTrigger,
-} from '@/components/ui/drawer'
+} from '@/components/ui/drawer';
 
 const props = defineProps({
     title: {
@@ -22,18 +22,15 @@ const props = defineProps({
         required: false,
         default() {
             return '';
-        }
-    }
-})
-
+        },
+    },
+});
 </script>
 
 <template>
     <Drawer>
         <DrawerTrigger as-child>
-            <div class="w-full hover:cursor-pointer">
-                {{ props.title }} <Info class="inline-block text-primary pb-2" />
-            </div>
+            <div class="w-full hover:cursor-pointer">{{ props.title }} <Info class="inline-block pb-2 text-primary" /></div>
         </DrawerTrigger>
         <DrawerContent>
             <div class="mx-auto w-full max-w-sm">
@@ -45,9 +42,7 @@ const props = defineProps({
                 </DrawerDescription>
                 <DrawerFooter>
                     <DrawerClose as-child>
-                        <Button type="button" variant="destructive">
-                            Cancel
-                        </Button>
+                        <Button type="button" variant="destructive"> Cancel </Button>
                     </DrawerClose>
                 </DrawerFooter>
             </div>

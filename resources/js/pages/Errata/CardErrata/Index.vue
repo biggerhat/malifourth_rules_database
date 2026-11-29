@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import ScrollToTop from "@/components/ScrollToTop.vue";
-import SeoHead from "@/components/SeoHead.vue";
-import { ChevronLeft, ChevronRight } from "lucide-vue-next";
+import ScrollToTop from '@/components/ScrollToTop.vue';
+import SeoHead from '@/components/SeoHead.vue';
+import { ChevronLeft, ChevronRight } from 'lucide-vue-next';
 
 const props = defineProps({
     factions: {
@@ -9,7 +9,7 @@ const props = defineProps({
         required: false,
         default() {
             return [];
-        }
+        },
     },
 });
 
@@ -26,31 +26,28 @@ const factionLogos: Record<string, string> = {
 </script>
 
 <template>
-    <SeoHead
-        title="Card Errata"
-        description="Browse Malifaux 4th Edition card errata by faction."
-    />
+    <SeoHead title="Card Errata" description="Browse Malifaux 4th Edition card errata by faction." />
 
-    <div class="max-w-4xl mx-auto px-2 sm:px-4 text-foreground leading-6 text-md">
+    <div class="text-md mx-auto max-w-4xl px-2 leading-6 text-foreground sm:px-4">
         <!-- Back link -->
-        <div class="pt-4 mb-2">
+        <div class="mb-2 pt-4">
             <Link
                 :href="route('errata.index')"
-                class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary transition-colors"
+                class="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-primary"
             >
                 <ChevronLeft class="size-4" />
                 Errata
             </Link>
         </div>
 
-        <div class="w-full max-w-2xl mx-auto text-center py-4">
-            <img src='/Images/page_banner_top.webp' alt="" width="576" height="50" class="w-40 sm:w-48 mx-auto opacity-90" />
-            <h1 class="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-medium text-balance my-1">Card Errata</h1>
-            <img src='/Images/page_banner_bottom.webp' alt="" width="576" height="50" class="w-40 sm:w-48 mx-auto opacity-90" />
+        <div class="mx-auto w-full max-w-2xl py-4 text-center">
+            <img src="/Images/page_banner_top.webp" alt="" width="576" height="50" class="mx-auto w-40 opacity-90 sm:w-48" />
+            <h1 class="my-1 font-[family-name:var(--font-display)] text-2xl font-medium text-balance sm:text-3xl">Card Errata</h1>
+            <img src="/Images/page_banner_bottom.webp" alt="" width="576" height="50" class="mx-auto w-40 opacity-90 sm:w-48" />
         </div>
 
         <div v-for="faction in props.factions" :key="faction.value" class="mb-8">
-            <h2 class="flex items-center gap-2 text-[0.7rem] font-medium uppercase tracking-[0.14em] text-primary mb-4 pb-2 border-b border-border">
+            <h2 class="mb-4 flex items-center gap-2 border-b border-border pb-2 text-[0.7rem] font-medium tracking-[0.14em] text-primary uppercase">
                 <img v-if="factionLogos[faction.value]" :src="factionLogos[faction.value]" alt="" class="h-4 w-auto" />
                 {{ faction.label }}
             </h2>
@@ -58,12 +55,12 @@ const factionLogos: Record<string, string> = {
                 <div v-for="card in faction.cards" :key="card.slug" class="rounded-lg border border-border bg-card px-4 py-3 sm:px-5 sm:py-4">
                     <Link
                         :href="route('errata.cards.view', card.slug)"
-                        class="flex items-center justify-between hover:text-primary transition-colors"
+                        class="flex items-center justify-between transition-colors hover:text-primary"
                     >
-                        <div class="text-sm sm:text-base font-medium">{{ card.card_name }}</div>
-                        <ChevronRight class="size-4 shrink-0 text-muted-foreground ml-3" />
+                        <div class="text-sm font-medium sm:text-base">{{ card.card_name }}</div>
+                        <ChevronRight class="ml-3 size-4 shrink-0 text-muted-foreground" />
                     </Link>
-                    <ul v-if="card.entry_summaries?.length" class="mt-2 space-y-1 pl-4 border-l border-border">
+                    <ul v-if="card.entry_summaries?.length" class="mt-2 space-y-1 border-l border-border pl-4">
                         <li v-for="(summary, index) in card.entry_summaries" :key="index" class="text-xs text-muted-foreground">
                             {{ summary }}
                         </li>

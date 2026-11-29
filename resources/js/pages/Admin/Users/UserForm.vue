@@ -1,20 +1,23 @@
-<script setup lang='ts'>
+<script setup lang="ts">
 import { onMounted } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
 import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
-import { cn } from '@/lib/utils'
-import { Combobox, ComboboxAnchor, ComboboxEmpty, ComboboxGroup, ComboboxInput, ComboboxItem, ComboboxList, ComboboxTrigger } from '@/components/ui/combobox';
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import InputError from "@/components/InputError.vue";
-import {LoaderCircle, ChevronsUpDown, Check, CircleX, Search } from "lucide-vue-next";
+    Combobox,
+    ComboboxAnchor,
+    ComboboxEmpty,
+    ComboboxGroup,
+    ComboboxInput,
+    ComboboxItem,
+    ComboboxList,
+    ComboboxTrigger,
+} from '@/components/ui/combobox';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import InputError from '@/components/InputError.vue';
+import { LoaderCircle, ChevronsUpDown, Check, CircleX, Search } from 'lucide-vue-next';
 
 const props = defineProps({
     user: {
@@ -22,21 +25,21 @@ const props = defineProps({
         required: false,
         default() {
             return null;
-        }
+        },
     },
     current_role: {
         type: [String],
         required: false,
         default() {
             return null;
-        }
+        },
     },
     roles: {
         type: [Object, Array],
         required: false,
         default() {
             return {};
-        }
+        },
     },
 });
 
@@ -56,12 +59,11 @@ onMounted(() => {
 
 const submit = () => {
     if (props.user) {
-        form.post(route('admin.users.update', {user: props.user.id}));
+        form.post(route('admin.users.update', { user: props.user.id }));
     } else {
         form.post(route('admin.users.store', {}));
     }
-}
-
+};
 </script>
 
 <template>
@@ -74,15 +76,32 @@ const submit = () => {
         </CardHeader>
         <CardContent>
             <form @submit.prevent="submit">
-                <div class="grid items-center w-full gap-4">
+                <div class="grid w-full items-center gap-4">
                     <div class="flex flex-col space-y-1.5">
                         <Label for="name">Username</Label>
-                        <Input id="name" type="text" required autofocus :tabindex="1" autocomplete="name" v-model="form.name" placeholder="Username" />
+                        <Input
+                            id="name"
+                            type="text"
+                            required
+                            autofocus
+                            :tabindex="1"
+                            autocomplete="name"
+                            v-model="form.name"
+                            placeholder="Username"
+                        />
                         <InputError :message="form.errors.name" />
                     </div>
                     <div class="flex flex-col space-y-1.5">
                         <Label for="email">Email address</Label>
-                        <Input id="email" type="email" required :tabindex="2" autocomplete="email" v-model="form.email" placeholder="email@example.com" />
+                        <Input
+                            id="email"
+                            type="email"
+                            required
+                            :tabindex="2"
+                            autocomplete="email"
+                            v-model="form.email"
+                            placeholder="email@example.com"
+                        />
                         <InputError :message="form.errors.email" />
                     </div>
                     <div v-if="!props.user" class="flex flex-col space-y-1.5">
@@ -111,7 +130,7 @@ const submit = () => {
                         />
                         <InputError :message="form.errors.password_confirmation" />
                     </div>
-                    <div class="flex space-y-1.5 my-auto">
+                    <div class="my-auto flex space-y-1.5">
                         <Combobox v-model="form.role" by="label">
                             <ComboboxAnchor as-child>
                                 <ComboboxTrigger as-child>
@@ -124,22 +143,19 @@ const submit = () => {
 
                             <ComboboxList class="max-h-80 overflow-y-auto">
                                 <div class="relative w-full items-center">
-                                    <ComboboxInput class="pl-9 focus-visible:ring-0 border-0 border-b rounded-none h-10" placeholder="Select Role..." />
-                                    <span class="absolute start-0 inset-y-0 flex items-center justify-center px-3">
-                                    <Search class="size-4 text-muted-foreground" />
-                                  </span>
+                                    <ComboboxInput
+                                        class="h-10 rounded-none border-0 border-b pl-9 focus-visible:ring-0"
+                                        placeholder="Select Role..."
+                                    />
+                                    <span class="absolute inset-y-0 start-0 flex items-center justify-center px-3">
+                                        <Search class="size-4 text-muted-foreground" />
+                                    </span>
                                 </div>
 
-                                <ComboboxEmpty>
-                                    No Role Found.
-                                </ComboboxEmpty>
+                                <ComboboxEmpty> No Role Found. </ComboboxEmpty>
 
                                 <ComboboxGroup>
-                                    <ComboboxItem
-                                        v-for="role in props.roles"
-                                        :key="role.id"
-                                        :value="role"
-                                    >
+                                    <ComboboxItem v-for="role in props.roles" :key="role.id" :value="role">
                                         {{ role.name }}
 
                                         <Check v-if="form.role && form.role?.id === role.id" :class="cn('ml-auto h-4 w-4')" />
@@ -147,7 +163,7 @@ const submit = () => {
                                 </ComboboxGroup>
                             </ComboboxList>
                         </Combobox>
-                        <CircleX class="text-destructive my-auto ml-2" v-if="form.role" @click="form.role = null" />
+                        <CircleX class="my-auto ml-2 text-destructive" v-if="form.role" @click="form.role = null" />
                         <InputError :message="form.errors.role" />
                     </div>
 

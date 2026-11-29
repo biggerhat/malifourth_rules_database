@@ -6,13 +6,13 @@ import ParsedContent from '@/components/ParsedContent.vue';
 defineProps({
     content: {
         type: [Object, Array, String],
-        required: true
-    }
+        required: true,
+    },
 });
 
 const UnknownTag = {
     props: ['text'],
-    render: () => h('span', { style: 'color: red;' }, '[Unknown tag]')
+    render: () => h('span', { style: 'color: red;' }, '[Unknown tag]'),
 };
 
 function resolveComponent(item) {
@@ -21,7 +21,7 @@ function resolveComponent(item) {
             props: ['text'],
             render() {
                 return h('span', { innerHTML: this.text });
-            }
+            },
         };
     }
 
@@ -49,10 +49,7 @@ function getProps(item) {
 <template>
     <div>
         <template v-for="(item, index) in content" :key="index">
-            <component
-                :is="resolveComponent(item)"
-                v-bind="getProps(item)"
-            />
+            <component :is="resolveComponent(item)" v-bind="getProps(item)" />
         </template>
     </div>
 </template>

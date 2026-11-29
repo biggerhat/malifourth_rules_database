@@ -1,16 +1,9 @@
-<script setup lang='ts'>
+<script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import { useUnsavedChangesWarning } from '@/composables/useUnsavedChangesWarning';
 import { Button } from '@/components/ui/button';
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardFooter,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import {
     Drawer,
     DrawerClose,
@@ -22,16 +15,16 @@ import {
     DrawerTrigger,
 } from '@/components/ui/drawer';
 import { Switch } from '@/components/ui/switch';
-import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select";
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import InputError from "@/components/InputError.vue";
-import {CircleX} from "lucide-vue-next";
-import { Textarea } from '@/components/ui/textarea'
-import {hasPermission} from "@/composables/hasPermission";
-import axios from "axios";
-import DraggableContent from "@/components/DraggableContent.vue";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import InputError from '@/components/InputError.vue';
+import { CircleX } from 'lucide-vue-next';
+import { Textarea } from '@/components/ui/textarea';
+import { hasPermission } from '@/composables/hasPermission';
+import axios from 'axios';
+import DraggableContent from '@/components/DraggableContent.vue';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 
 const props = defineProps({
     seasonPage: {
@@ -39,50 +32,50 @@ const props = defineProps({
         required: false,
         default() {
             return null;
-        }
+        },
     },
     batches: {
         type: [Object, Array],
         required: false,
         default() {
             return {};
-        }
+        },
     },
     seasons: {
         type: [Object, Array],
         required: false,
         default() {
             return {};
-        }
+        },
     },
     indices: {
         type: [Object, Array],
         required: false,
         default() {
             return {};
-        }
+        },
     },
     pages: {
         type: [Object, Array],
         required: false,
         default() {
             return {};
-        }
+        },
     },
     sections: {
         type: [Object, Array],
         required: false,
         default() {
             return {};
-        }
+        },
     },
     faqs: {
         type: [Object, Array],
         required: false,
         default() {
             return {};
-        }
-    }
+        },
+    },
 });
 
 const form = useForm({
@@ -107,8 +100,8 @@ onMounted(() => {
     form.sort_order = props.seasonPage?.sort_order ?? 0;
     form.content = props.seasonPage?.content ?? '';
     form.internal_notes = props.seasonPage?.internal_notes ?? '';
-    form.change_notes = props.seasonPage?.published_at ? '' : props.seasonPage?.approval?.change_notes ?? '';
-    form.batch_id = props.seasonPage?.published_at ? null : props.seasonPage?.batch_id ?? null;
+    form.change_notes = props.seasonPage?.published_at ? '' : (props.seasonPage?.approval?.change_notes ?? '');
+    form.batch_id = props.seasonPage?.published_at ? null : (props.seasonPage?.batch_id ?? null);
     fetchViewData();
 });
 
@@ -117,7 +110,7 @@ const { markSubmitting } = useUnsavedChangesWarning(form);
 const submitSeasonPage = () => {
     markSubmitting();
     if (props.seasonPage) {
-        form.post(route('admin.season-pages.update', {seasonPage: props.seasonPage.slug}));
+        form.post(route('admin.season-pages.update', { seasonPage: props.seasonPage.slug }));
     } else {
         form.post(route('admin.season-pages.store'));
     }
@@ -126,19 +119,31 @@ const submitSeasonPage = () => {
 const viewData = ref(null);
 
 const fetchViewData = () => {
-    axios.post(route('admin.season-pages.preview'), {
-        title: form.title,
-        content: form.content,
-        change_notes: form.change_notes,
-    }).then((response) => {
-        viewData.value = JSON.parse(JSON.stringify(response.data));
-    });
+    axios
+        .post(route('admin.season-pages.preview'), {
+            title: form.title,
+            content: form.content,
+            change_notes: form.change_notes,
+        })
+        .then((response) => {
+            viewData.value = JSON.parse(JSON.stringify(response.data));
+        });
 };
 
-const contentUpdate = (newOrder) => { form.content = newOrder; };
-const contentNewContent = (content) => { form.content = content; fetchViewData(); };
-const changeNotesUpdate = (newOrder) => { form.change_notes = newOrder; };
-const changeNotesNewContent = (content) => { form.change_notes = content; fetchViewData(); };
+const contentUpdate = (newOrder) => {
+    form.content = newOrder;
+};
+const contentNewContent = (content) => {
+    form.content = content;
+    fetchViewData();
+};
+const changeNotesUpdate = (newOrder) => {
+    form.change_notes = newOrder;
+};
+const changeNotesNewContent = (content) => {
+    form.change_notes = content;
+    fetchViewData();
+};
 </script>
 
 <template>
@@ -149,8 +154,10 @@ const changeNotesNewContent = (content) => { form.change_notes = content; fetchV
             <CardTitle>Season Page Form</CardTitle>
             <CardDescription>
                 Create and Edit Season Page Information
-                <span class="text-destructive" v-if="!props.seasonPage"><br />Make sure you want an entirely NEW Season Page. <br />
-                    If you just want to update or change an existing Season Page, you need to edit it.</span>
+                <span class="text-destructive" v-if="!props.seasonPage"
+                    ><br />Make sure you want an entirely NEW Season Page. <br />
+                    If you just want to update or change an existing Season Page, you need to edit it.</span
+                >
             </CardDescription>
         </CardHeader>
         <CardContent>
@@ -162,10 +169,19 @@ const changeNotesNewContent = (content) => { form.change_notes = content; fetchV
                         <TabsTrigger value="notes">Notes</TabsTrigger>
                     </TabsList>
                     <TabsContent value="details" force-mount class="data-[state=inactive]:hidden">
-                        <div class="grid items-center w-full gap-4 pt-4">
+                        <div class="grid w-full items-center gap-4 pt-4">
                             <div class="flex flex-col space-y-1.5">
                                 <Label for="title">Title</Label>
-                                <Input id="title" type="text" required autofocus :tabindex="1" autocomplete="title" v-model="form.title" placeholder="Season Page Title" />
+                                <Input
+                                    id="title"
+                                    type="text"
+                                    required
+                                    autofocus
+                                    :tabindex="1"
+                                    autocomplete="title"
+                                    v-model="form.title"
+                                    placeholder="Season Page Title"
+                                />
                                 <InputError :message="form.errors.title" />
                             </div>
                             <div class="flex flex-col space-y-1.5">
@@ -181,7 +197,7 @@ const changeNotesNewContent = (content) => { form.change_notes = content; fetchV
                                             </SelectItem>
                                         </SelectContent>
                                     </Select>
-                                    <CircleX class="text-destructive my-auto ml-2" v-if="form.season_id" @click="form.season_id = null" />
+                                    <CircleX class="my-auto ml-2 text-destructive" v-if="form.season_id" @click="form.season_id = null" />
                                 </div>
                                 <InputError :message="form.errors.season_id" />
                             </div>
@@ -193,7 +209,7 @@ const changeNotesNewContent = (content) => { form.change_notes = content; fetchV
                         </div>
                     </TabsContent>
                     <TabsContent value="content" force-mount class="data-[state=inactive]:hidden">
-                        <div class="grid items-center w-full gap-4 pt-4">
+                        <div class="grid w-full items-center gap-4 pt-4">
                             <div class="flex flex-col space-y-1.5">
                                 <DraggableContent
                                     v-if="viewData"
@@ -211,8 +227,11 @@ const changeNotesNewContent = (content) => { form.change_notes = content; fetchV
                         </div>
                     </TabsContent>
                     <TabsContent value="notes" force-mount class="data-[state=inactive]:hidden">
-                        <div class="grid items-center w-full gap-4 pt-4">
-                            <div class="flex flex-col space-y-1.5" v-if="(props.seasonPage && props.seasonPage?.published_at) || props.seasonPage?.approval?.change_notes">
+                        <div class="grid w-full items-center gap-4 pt-4">
+                            <div
+                                class="flex flex-col space-y-1.5"
+                                v-if="(props.seasonPage && props.seasonPage?.published_at) || props.seasonPage?.approval?.change_notes"
+                            >
                                 <DraggableContent
                                     v-if="viewData"
                                     @update:content-order="changeNotesUpdate"
@@ -237,17 +256,17 @@ const changeNotesNewContent = (content) => { form.change_notes = content; fetchV
             </form>
         </CardContent>
         <CardFooter>
-            <div class="flex ml-auto my-auto">
+            <div class="my-auto ml-auto flex">
                 <Drawer>
                     <DrawerTrigger>
                         <Button>{{ props.seasonPage ? 'Update' : 'Create' }} Season Page</Button>
                     </DrawerTrigger>
-                    <DrawerContent class="max-w-lg mx-auto">
+                    <DrawerContent class="mx-auto max-w-lg">
                         <DrawerHeader>
                             <DrawerTitle>{{ props.seasonPage ? 'Update' : 'Create' }} Season Page</DrawerTitle>
                             <DrawerDescription>
-                                <div class="mx-auto max-w-lg mt-2 container overflow-y-auto">
-                                    <div class="flex mb-4">
+                                <div class="container mx-auto mt-2 max-w-lg overflow-y-auto">
+                                    <div class="mb-4 flex">
                                         <Select id="batch" v-model="form.batch_id">
                                             <SelectTrigger class="w-full">
                                                 <SelectValue placeholder="Select Batch" />
@@ -258,13 +277,13 @@ const changeNotesNewContent = (content) => { form.change_notes = content; fetchV
                                                 </SelectItem>
                                             </SelectContent>
                                         </Select>
-                                        <CircleX class="text-destructive my-auto ml-2" v-if="form.batch_id" @click="form.batch_id = null" />
+                                        <CircleX class="my-auto ml-2 text-destructive" v-if="form.batch_id" @click="form.batch_id = null" />
                                     </div>
-                                    <div class="flex items-center mb-4 space-x-2" v-if="hasPermission('approve_season_page')">
+                                    <div class="mb-4 flex items-center space-x-2" v-if="hasPermission('approve_season_page')">
                                         <Switch id="approve-directly" v-model="form.approve_directly" />
                                         <Label for="approve-directly">Approve Directly</Label>
                                     </div>
-                                    <div class="flex items-center mb-4 space-x-2" v-if="hasPermission('publish_season_page')">
+                                    <div class="mb-4 flex items-center space-x-2" v-if="hasPermission('publish_season_page')">
                                         <Switch id="publish-directly" v-model="form.publish_directly" />
                                         <Label for="publish-directly">Publish Directly</Label>
                                     </div>
@@ -274,17 +293,13 @@ const changeNotesNewContent = (content) => { form.change_notes = content; fetchV
                         <DrawerFooter class="container grid grid-cols-2">
                             <Button @click="submitSeasonPage">Submit</Button>
                             <DrawerClose>
-                                <Button variant="destructive" class="w-full">
-                                    Cancel
-                                </Button>
+                                <Button variant="destructive" class="w-full"> Cancel </Button>
                             </DrawerClose>
                         </DrawerFooter>
                     </DrawerContent>
                 </Drawer>
                 <div class="ml-2">
-                    <Button @click="back()" class="bg-destructive my-auto">
-                        Cancel
-                    </Button>
+                    <Button @click="back()" class="my-auto bg-destructive"> Cancel </Button>
                 </div>
             </div>
         </CardFooter>

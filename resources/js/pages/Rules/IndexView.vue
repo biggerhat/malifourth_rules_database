@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import ContentReferences from "@/components/ContentReferences.vue";
-import ParsedContent from "@/components/ParsedContent.vue";
-import ScrollToTop from "@/components/ScrollToTop.vue";
-import SeoHead from "@/components/SeoHead.vue";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import ContentReferences from '@/components/ContentReferences.vue';
+import ParsedContent from '@/components/ParsedContent.vue';
+import ScrollToTop from '@/components/ScrollToTop.vue';
+import SeoHead from '@/components/SeoHead.vue';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 
 const props = defineProps({
     title: {
@@ -11,78 +11,78 @@ const props = defineProps({
         required: false,
         default() {
             return '';
-        }
+        },
     },
     title_text: {
         type: String,
         required: false,
         default() {
             return '';
-        }
+        },
     },
     meta_description: {
         type: String,
         required: false,
         default() {
             return null;
-        }
+        },
     },
     type: {
         type: String,
         required: false,
         default() {
             return 'text';
-        }
+        },
     },
     content: {
         type: [Object, Array, String],
         required: false,
         default() {
             return '';
-        }
+        },
     },
     image: {
         type: String,
         required: false,
         default() {
             return null;
-        }
+        },
     },
     published_at: {
         type: String,
         required: false,
         default() {
             return '';
-        }
+        },
     },
     published_by: {
         type: String,
         required: false,
         default() {
             return '';
-        }
+        },
     },
     references: {
         type: Object,
         required: false,
         default() {
             return null;
-        }
+        },
     },
     viewing_old_version: {
         type: Boolean,
         required: false,
         default() {
             return false;
-        }
+        },
     },
     current_version_url: {
         type: String,
         required: false,
         default() {
             return null;
-        }
-    }
+        },
+    },
 });
 </script>
 
@@ -94,17 +94,17 @@ const props = defineProps({
         :noindex="props.viewing_old_version"
     />
 
-    <div class="max-w-4xl mx-auto px-2 sm:px-4 text-foreground leading-6 text-md">
+    <div class="text-md mx-auto max-w-4xl px-2 leading-6 text-foreground sm:px-4">
         <Alert v-if="props.viewing_old_version" variant="destructive" class="mb-4">
             <AlertDescription>
                 You are viewing an older version of this content.
-                <Link :href="props.current_version_url" class="underline font-medium ml-1">View the current version &rarr;</Link>
+                <Link :href="props.current_version_url" class="ml-1 font-medium underline">View the current version &rarr;</Link>
             </AlertDescription>
         </Alert>
-        <div class="w-full max-w-2xl mx-auto text-center py-4">
-            <img src='/Images/page_banner_top.webp' alt="" width="576" height="50" class="w-40 sm:w-48 mx-auto opacity-90" />
-            <h1 class="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-medium text-balance my-1" v-html="props.title"></h1>
-            <img src='/Images/page_banner_bottom.webp' alt="" width="576" height="50" class="w-40 sm:w-48 mx-auto opacity-90" />
+        <div class="mx-auto w-full max-w-2xl py-4 text-center">
+            <img src="/Images/page_banner_top.webp" alt="" width="576" height="50" class="mx-auto w-40 opacity-90 sm:w-48" />
+            <h1 class="my-1 font-[family-name:var(--font-display)] text-2xl font-medium text-balance sm:text-3xl" v-html="props.title"></h1>
+            <img src="/Images/page_banner_bottom.webp" alt="" width="576" height="50" class="mx-auto w-40 opacity-90 sm:w-48" />
         </div>
 
         <div class="rounded-md border-t-2 border-primary bg-card shadow-sm">
@@ -112,7 +112,7 @@ const props = defineProps({
                 <img :src="props.image" :alt="props.title" class="mx-auto" v-if="props.type === 'image'" />
                 <ParsedContent :content="props.content" v-if="props.type === 'text'" />
             </div>
-            <div class="border-t border-border px-6 py-4 text-xs text-muted-foreground italic text-right">
+            <div class="border-t border-border px-6 py-4 text-right text-xs text-muted-foreground italic">
                 Last Updated: {{ props.published_at }} by {{ props.published_by }}
             </div>
         </div>

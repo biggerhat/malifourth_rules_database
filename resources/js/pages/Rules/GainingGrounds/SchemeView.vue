@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import ContentReferences from "@/components/ContentReferences.vue";
-import ParsedContent from "@/components/ParsedContent.vue";
-import ScrollToTop from "@/components/ScrollToTop.vue";
-import SeoHead from "@/components/SeoHead.vue";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { ChevronLeft, ChevronRight } from "lucide-vue-next";
-import { computed } from "vue";
+import ContentReferences from '@/components/ContentReferences.vue';
+import ParsedContent from '@/components/ParsedContent.vue';
+import ScrollToTop from '@/components/ScrollToTop.vue';
+import SeoHead from '@/components/SeoHead.vue';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { ChevronLeft, ChevronRight } from 'lucide-vue-next';
+import { computed } from 'vue';
 
 const props = defineProps({
     scheme: {
@@ -17,36 +17,36 @@ const props = defineProps({
         required: false,
         default() {
             return null;
-        }
+        },
     },
     next_schemes: {
         type: [Object, Array],
         required: false,
         default() {
             return [];
-        }
+        },
     },
     references: {
         type: Object,
         required: false,
         default() {
             return null;
-        }
+        },
     },
     viewing_old_version: {
         type: Boolean,
         required: false,
         default() {
             return false;
-        }
+        },
     },
     current_version_url: {
         type: String,
         required: false,
         default() {
             return null;
-        }
-    }
+        },
+    },
 });
 
 const sections = computed(() => {
@@ -55,12 +55,10 @@ const sections = computed(() => {
         { key: 'reveal', label: 'Reveal', content: props.scheme.reveal },
         { key: 'scoring', label: 'Scoring', content: props.scheme.scoring },
         { key: 'additional', label: 'Additional VP', content: props.scheme.additional },
-    ].filter(s => s.content && s.content.length > 0);
+    ].filter((s) => s.content && s.content.length > 0);
 });
 
-const hasImages = computed(() =>
-    props.scheme.front_image || props.scheme.back_image || props.scheme.combination_image
-);
+const hasImages = computed(() => props.scheme.front_image || props.scheme.back_image || props.scheme.combination_image);
 </script>
 
 <template>
@@ -71,20 +69,20 @@ const hasImages = computed(() =>
         :noindex="props.viewing_old_version"
     />
 
-    <div class="max-w-4xl mx-auto px-2 sm:px-4 text-foreground leading-6 text-md">
+    <div class="text-md mx-auto max-w-4xl px-2 leading-6 text-foreground sm:px-4">
         <Alert v-if="props.viewing_old_version" variant="destructive" class="mb-4">
             <AlertDescription>
                 You are viewing an older version of this content.
-                <Link :href="props.current_version_url" class="underline font-medium ml-1">View the current version &rarr;</Link>
+                <Link :href="props.current_version_url" class="ml-1 font-medium underline">View the current version &rarr;</Link>
             </AlertDescription>
         </Alert>
 
         <!-- Back link -->
-        <div class="pt-4 mb-2">
+        <div class="mb-2 pt-4">
             <Link
                 v-if="props.season"
                 :href="route('rules.gaining-grounds.season', props.season.slug)"
-                class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary transition-colors"
+                class="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-primary"
             >
                 <ChevronLeft class="size-4" />
                 {{ props.season.title }}
@@ -92,21 +90,17 @@ const hasImages = computed(() =>
         </div>
 
         <!-- Banner -->
-        <div class="w-full max-w-2xl mx-auto text-center py-4">
-            <img src='/Images/page_banner_top.webp' alt="" width="576" height="50" class="w-40 sm:w-48 mx-auto opacity-90" />
-            <h1 class="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-medium text-balance my-1">{{ props.scheme.title }}</h1>
-            <img src='/Images/page_banner_bottom.webp' alt="" width="576" height="50" class="w-40 sm:w-48 mx-auto opacity-90" />
+        <div class="mx-auto w-full max-w-2xl py-4 text-center">
+            <img src="/Images/page_banner_top.webp" alt="" width="576" height="50" class="mx-auto w-40 opacity-90 sm:w-48" />
+            <h1 class="my-1 font-[family-name:var(--font-display)] text-2xl font-medium text-balance sm:text-3xl">{{ props.scheme.title }}</h1>
+            <img src="/Images/page_banner_bottom.webp" alt="" width="576" height="50" class="mx-auto w-40 opacity-90 sm:w-48" />
         </div>
 
         <!-- Content -->
         <div class="rounded-md border-t-2 border-primary bg-card shadow-sm">
             <div class="p-6">
-                <div
-                    v-for="(section, idx) in sections"
-                    :key="section.key"
-                    :class="idx > 0 ? 'border-t border-border pt-4 mt-4' : ''"
-                >
-                    <h3 class="text-sm font-semibold uppercase tracking-wide text-muted-foreground mb-2">{{ section.label }}</h3>
+                <div v-for="(section, idx) in sections" :key="section.key" :class="idx > 0 ? 'mt-4 border-t border-border pt-4' : ''">
+                    <h3 class="mb-2 text-sm font-semibold tracking-wide text-muted-foreground uppercase">{{ section.label }}</h3>
                     <div class="text-sm leading-relaxed">
                         <ParsedContent :content="section.content" />
                     </div>
@@ -115,33 +109,57 @@ const hasImages = computed(() =>
                 <!-- Images -->
                 <div
                     v-if="hasImages"
-                    class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"
-                    :class="sections.length > 0 ? 'border-t border-border pt-4 mt-4' : ''"
+                    class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
+                    :class="sections.length > 0 ? 'mt-4 border-t border-border pt-4' : ''"
                 >
-                    <img v-if="props.scheme.front_image" :src="props.scheme.front_image" :alt="props.scheme.title + ' Front'" loading="lazy" class="rounded-lg shadow-sm" />
-                    <img v-if="props.scheme.back_image" :src="props.scheme.back_image" :alt="props.scheme.title + ' Back'" loading="lazy" class="rounded-lg shadow-sm" />
-                    <img v-if="props.scheme.combination_image" :src="props.scheme.combination_image" :alt="props.scheme.title" loading="lazy" class="rounded-lg shadow-sm" />
+                    <img
+                        v-if="props.scheme.front_image"
+                        :src="props.scheme.front_image"
+                        :alt="props.scheme.title + ' Front'"
+                        loading="lazy"
+                        class="rounded-lg shadow-sm"
+                    />
+                    <img
+                        v-if="props.scheme.back_image"
+                        :src="props.scheme.back_image"
+                        :alt="props.scheme.title + ' Back'"
+                        loading="lazy"
+                        class="rounded-lg shadow-sm"
+                    />
+                    <img
+                        v-if="props.scheme.combination_image"
+                        :src="props.scheme.combination_image"
+                        :alt="props.scheme.title"
+                        loading="lazy"
+                        class="rounded-lg shadow-sm"
+                    />
                 </div>
             </div>
 
-            <div class="border-t border-border px-6 py-3 text-xs text-muted-foreground text-right">
+            <div class="border-t border-border px-6 py-3 text-right text-xs text-muted-foreground">
                 Last updated {{ props.scheme.published_at }} by {{ props.scheme.published_by }}
             </div>
         </div>
 
         <!-- Next Available Schemes -->
         <div v-if="props.next_schemes.length > 0" class="mt-6">
-            <h2 class="text-[0.7rem] font-medium uppercase tracking-[0.14em] text-primary mb-3">Next Available Schemes</h2>
+            <h2 class="mb-3 text-[0.7rem] font-medium tracking-[0.14em] text-primary uppercase">Next Available Schemes</h2>
             <div class="space-y-2">
                 <Link
                     v-for="next in props.next_schemes"
                     :key="next.id"
                     :href="route('rules.gaining-grounds.scheme', next.slug)"
-                    class="flex items-center gap-3 rounded-lg border border-border bg-card px-4 py-3 hover:bg-muted/50 transition-colors"
+                    class="flex items-center gap-3 rounded-lg border border-border bg-card px-4 py-3 transition-colors hover:bg-muted/50"
                 >
-                    <img v-if="next.front_image" :src="next.front_image" :alt="next.title" loading="lazy" class="size-8 rounded object-cover shrink-0" />
+                    <img
+                        v-if="next.front_image"
+                        :src="next.front_image"
+                        :alt="next.title"
+                        loading="lazy"
+                        class="size-8 shrink-0 rounded object-cover"
+                    />
                     <span class="text-sm font-medium">{{ next.title }}</span>
-                    <ChevronRight class="size-4 shrink-0 text-muted-foreground ml-auto" />
+                    <ChevronRight class="ml-auto size-4 shrink-0 text-muted-foreground" />
                 </Link>
             </div>
         </div>

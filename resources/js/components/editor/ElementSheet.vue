@@ -26,7 +26,7 @@ const emit = defineEmits<{
     'update:sectionFilterText': [value: string];
     'insert-index': [];
     'insert-section': [];
-    'cancel': [];
+    cancel: [];
 }>();
 </script>
 
@@ -36,13 +36,11 @@ const emit = defineEmits<{
             <TooltipProvider>
                 <Tooltip>
                     <TooltipTrigger>
-                        <div class="bg-primary rounded !p-1 border border-primary text-secondary" @click="emit('update:open', true)">
-                            <FileChartColumnIncreasing class="mx-auto w-4 h-4" />
+                        <div class="rounded border border-primary bg-primary !p-1 text-secondary" @click="emit('update:open', true)">
+                            <FileChartColumnIncreasing class="mx-auto h-4 w-4" />
                         </div>
                     </TooltipTrigger>
-                    <TooltipContent>
-                        Add Page Elements
-                    </TooltipContent>
+                    <TooltipContent> Add Page Elements </TooltipContent>
                 </Tooltip>
             </TooltipProvider>
         </SheetTrigger>
@@ -56,56 +54,78 @@ const emit = defineEmits<{
                             <TabsTrigger value="section">Section</TabsTrigger>
                         </TabsList>
                         <TabsContent value="index">
-                            <div class="flex flex-col w-full mt-4 space-y-1.5">
+                            <div class="mt-4 flex w-full flex-col space-y-1.5">
                                 <Label>Selected Index</Label>
-                                <div class="w-full p-2 border border-secondary my-1 flex justify-between hover:bg-secondary" v-if="props.selectedIndex">
+                                <div
+                                    class="my-1 flex w-full justify-between border border-secondary p-2 hover:bg-secondary"
+                                    v-if="props.selectedIndex"
+                                >
                                     <div class="my-auto">{{ props.selectedIndex.title }}</div>
                                     <SquareMinus class="my-auto" @click="emit('update:selectedIndex', null)" />
                                 </div>
-                                <div v-else class="w-full p-2 my-1 text-muted-foreground">
-                                    None
-                                </div>
+                                <div v-else class="my-1 w-full p-2 text-muted-foreground">None</div>
                             </div>
-                            <div class="flex w-full mt-4 space-y-1.5 justify-end gap-1">
+                            <div class="mt-4 flex w-full justify-end gap-1 space-y-1.5">
                                 <Button :disabled="!props.selectedIndex" @click="emit('insert-index')">Add Page Element</Button>
                                 <Button variant="outline" @click="emit('cancel')">Cancel</Button>
                             </div>
 
-                            <div class="flex flex-col w-full mt-12 space-y-1.5">
+                            <div class="mt-12 flex w-full flex-col space-y-1.5">
                                 <hr class="border-primary" />
                                 <Label for="indexFilter">Select An Index</Label>
-                                <Input id="indexFilter" type="text" :model-value="props.indexFilterText" @update:model-value="emit('update:indexFilterText', $event)" placeholder="Search..." />
+                                <Input
+                                    id="indexFilter"
+                                    type="text"
+                                    :model-value="props.indexFilterText"
+                                    @update:model-value="emit('update:indexFilterText', $event)"
+                                    placeholder="Search..."
+                                />
                             </div>
                             <div class="max-h-100 overflow-y-auto">
-                                <div v-for="index in props.filteredIndices" :key="index.id" class="w-full p-2 border border-secondary my-1 flex justify-between hover:bg-secondary">
+                                <div
+                                    v-for="index in props.filteredIndices"
+                                    :key="index.id"
+                                    class="my-1 flex w-full justify-between border border-secondary p-2 hover:bg-secondary"
+                                >
                                     <div class="my-auto">{{ index.title }}</div>
                                     <SquarePlus class="my-auto" @click="emit('update:selectedIndex', index)" />
                                 </div>
                             </div>
                         </TabsContent>
                         <TabsContent value="section">
-                            <div class="flex flex-col w-full mt-4 space-y-1.5">
+                            <div class="mt-4 flex w-full flex-col space-y-1.5">
                                 <Label>Selected Section</Label>
-                                <div class="w-full p-2 border border-secondary my-1 flex justify-between hover:bg-secondary" v-if="props.selectedSection">
+                                <div
+                                    class="my-1 flex w-full justify-between border border-secondary p-2 hover:bg-secondary"
+                                    v-if="props.selectedSection"
+                                >
                                     <div class="my-auto">{{ props.selectedSection.title }}</div>
                                     <SquareMinus class="my-auto" @click="emit('update:selectedSection', null)" />
                                 </div>
-                                <div v-else class="w-full p-2 my-1 text-muted-foreground">
-                                    None
-                                </div>
+                                <div v-else class="my-1 w-full p-2 text-muted-foreground">None</div>
                             </div>
-                            <div class="flex w-full mt-4 space-y-1.5 justify-end gap-1">
+                            <div class="mt-4 flex w-full justify-end gap-1 space-y-1.5">
                                 <Button :disabled="!props.selectedSection" @click="emit('insert-section')">Add Page Element</Button>
                                 <Button variant="outline" @click="emit('cancel')">Cancel</Button>
                             </div>
 
-                            <div class="flex flex-col w-full mt-12 space-y-1.5">
+                            <div class="mt-12 flex w-full flex-col space-y-1.5">
                                 <hr class="border-primary" />
                                 <Label for="sectionFilter">Select A Section</Label>
-                                <Input id="sectionFilter" type="text" :model-value="props.sectionFilterText" @update:model-value="emit('update:sectionFilterText', $event)" placeholder="Search..." />
+                                <Input
+                                    id="sectionFilter"
+                                    type="text"
+                                    :model-value="props.sectionFilterText"
+                                    @update:model-value="emit('update:sectionFilterText', $event)"
+                                    placeholder="Search..."
+                                />
                             </div>
                             <div class="max-h-100 overflow-y-auto">
-                                <div v-for="section in props.filteredSections" :key="section.id" class="w-full p-2 border border-secondary my-1 flex justify-between hover:bg-secondary">
+                                <div
+                                    v-for="section in props.filteredSections"
+                                    :key="section.id"
+                                    class="my-1 flex w-full justify-between border border-secondary p-2 hover:bg-secondary"
+                                >
                                     <div class="my-auto">{{ section.title }}</div>
                                     <SquarePlus class="my-auto" @click="emit('update:selectedSection', section)" />
                                 </div>

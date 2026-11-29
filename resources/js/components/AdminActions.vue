@@ -1,15 +1,10 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import { router } from '@inertiajs/vue3';
-import {Pencil, Trash2, CheckCheckIcon, Send, Eye} from "lucide-vue-next";
-import { Button } from "@/components/ui/button";
-import { hasPermission } from "@/composables/hasPermission";
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipProvider,
-    TooltipTrigger
-} from '@/components/ui/tooltip'
+import { Pencil, Trash2, CheckCheckIcon, Send, Eye } from 'lucide-vue-next';
+import { Button } from '@/components/ui/button';
+import { hasPermission } from '@/composables/hasPermission';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 import {
     Dialog,
@@ -20,17 +15,10 @@ import {
     DialogHeader,
     DialogTitle,
     DialogTrigger,
-} from '@/components/ui/dialog'
-import {Textarea} from "@/components/ui/textarea";
+} from '@/components/ui/dialog';
+import { Textarea } from '@/components/ui/textarea';
 import axios from 'axios';
-import {
-    Drawer,
-    DrawerClose,
-    DrawerContent,
-    DrawerDescription,
-    DrawerFooter,
-    DrawerTrigger
-} from "@/components/ui/drawer";
+import { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerFooter, DrawerTrigger } from '@/components/ui/drawer';
 
 const props = defineProps({
     name: {
@@ -38,62 +26,63 @@ const props = defineProps({
         required: true,
         default() {
             return '';
-        }
+        },
     },
     modelName: {
         type: String,
         required: false,
         default() {
             return '';
-        }
+        },
     },
     editRoute: {
         type: String,
         required: false,
         default() {
             return null;
-        }
+        },
     },
     deleteRoute: {
         type: String,
         required: false,
         default() {
             return null;
-        }
+        },
     },
     approvalRoute: {
         type: String,
         required: false,
         default() {
             return null;
-        }
+        },
     },
     publishRoute: {
         type: String,
         required: false,
         default() {
             return null;
-        }
+        },
     },
     viewRoute: {
         type: String,
         required: false,
         default() {
             return null;
-        }
+        },
     },
     viewComponent: {
         required: false,
         default() {
             return null;
-        }
-    }
-})
+        },
+    },
+});
 
 const permissionName = computed(() => {
     const name = props.modelName;
 
-    return name.replace(/([a-z])([A-Z])/g, '$1_$2')
+    return name
+        .replace(/([a-z])([A-Z])/g, '$1_$2')
         .replace(/\s+/g, '_')
         .replace(/-+/g, '_')
         .toLowerCase();
@@ -105,13 +94,12 @@ const fetchViewData = () => {
     axios.get(props.viewRoute).then((response) => {
         viewData.value = response.data;
     });
-}
+};
 
 const submitData = ref({
     approved: true,
     internal_notes: null,
 });
-
 </script>
 
 <template>
@@ -122,19 +110,13 @@ const submitData = ref({
             </Button>
         </DrawerTrigger>
         <DrawerContent>
-            <div class="mx-auto w-full mt-2 container overflow-y-auto">
+            <div class="container mx-auto mt-2 w-full overflow-y-auto">
                 <DrawerDescription>
-                    <component
-                        v-if="viewData"
-                        :is="viewComponent"
-                        v-bind="viewData"
-                    />
+                    <component v-if="viewData" :is="viewComponent" v-bind="viewData" />
                 </DrawerDescription>
                 <DrawerFooter>
                     <DrawerClose as-child>
-                        <Button type="button" class="mx-auto w-25" variant="destructive">
-                            Close
-                        </Button>
+                        <Button type="button" class="mx-auto w-25" variant="destructive"> Close </Button>
                     </DrawerClose>
                 </DrawerFooter>
             </div>
@@ -171,12 +153,8 @@ const submitData = ref({
         </DialogTrigger>
         <DialogContent>
             <DialogHeader>
-                <DialogTitle>
-                    Delete {{ props.name }}
-                </DialogTitle>
-                <DialogDescription>
-                    Are you sure you want to delete {{ props.name }}?
-                </DialogDescription>
+                <DialogTitle> Delete {{ props.name }} </DialogTitle>
+                <DialogDescription> Are you sure you want to delete {{ props.name }}? </DialogDescription>
             </DialogHeader>
 
             <DialogFooter class="sm:justify-start">
@@ -206,11 +184,14 @@ const submitData = ref({
         </DialogTrigger>
         <DialogContent>
             <DialogHeader>
-                <DialogTitle>
-                    Approve {{ props.name }}
-                </DialogTitle>
+                <DialogTitle> Approve {{ props.name }} </DialogTitle>
                 <DialogDescription>
-                    <Textarea class="min-h-48" id="internal_notes" v-model="submitData.internal_notes" placeholder="Add Any Internal Notes (Optional)" />
+                    <Textarea
+                        class="min-h-48"
+                        id="internal_notes"
+                        v-model="submitData.internal_notes"
+                        placeholder="Add Any Internal Notes (Optional)"
+                    />
                 </DialogDescription>
             </DialogHeader>
 
@@ -241,12 +222,12 @@ const submitData = ref({
         </DialogTrigger>
         <DialogContent>
             <DialogHeader>
-                <DialogTitle>
-                    Publish {{ props.name }}
-                </DialogTitle>
+                <DialogTitle> Publish {{ props.name }} </DialogTitle>
                 <DialogDescription>
                     This Action Will Publish This Object And Make It Publicly Viewable. <br />
-                    <span class="text-destructive" v-if="permissionName === 'batch'">If This Is A Batch, All Children Will Also Be Published (If They Are Approved).</span>
+                    <span class="text-destructive" v-if="permissionName === 'batch'"
+                        >If This Is A Batch, All Children Will Also Be Published (If They Are Approved).</span
+                    >
                     <span class="text-destructive" v-else>If this object is part of a batch, it will be taken out and published individually.</span>
                 </DialogDescription>
             </DialogHeader>

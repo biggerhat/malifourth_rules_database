@@ -16,48 +16,60 @@ import {
 } from '@/components/ui/alert-dialog';
 
 const props = defineProps<{
-    selectedCount: number
-    selectedIds: number[]
-    modelName: string
-    bulkApproveRoute?: string
-    bulkPublishRoute?: string
-    bulkDeleteRoute?: string
+    selectedCount: number;
+    selectedIds: number[];
+    modelName: string;
+    bulkApproveRoute?: string;
+    bulkPublishRoute?: string;
+    bulkDeleteRoute?: string;
 }>();
 
 const emit = defineEmits<{
-    clear: []
+    clear: [];
 }>();
 
 const processing = ref(false);
 
 const bulkApprove = () => {
     processing.value = true;
-    router.post(props.bulkApproveRoute!, { ids: props.selectedIds }, {
-        onFinish: () => {
-            processing.value = false;
-            emit('clear');
+    router.post(
+        props.bulkApproveRoute!,
+        { ids: props.selectedIds },
+        {
+            onFinish: () => {
+                processing.value = false;
+                emit('clear');
+            },
         },
-    });
+    );
 };
 
 const bulkPublish = () => {
     processing.value = true;
-    router.post(props.bulkPublishRoute!, { ids: props.selectedIds }, {
-        onFinish: () => {
-            processing.value = false;
-            emit('clear');
+    router.post(
+        props.bulkPublishRoute!,
+        { ids: props.selectedIds },
+        {
+            onFinish: () => {
+                processing.value = false;
+                emit('clear');
+            },
         },
-    });
+    );
 };
 
 const bulkDelete = () => {
     processing.value = true;
-    router.post(props.bulkDeleteRoute!, { ids: props.selectedIds }, {
-        onFinish: () => {
-            processing.value = false;
-            emit('clear');
+    router.post(
+        props.bulkDeleteRoute!,
+        { ids: props.selectedIds },
+        {
+            onFinish: () => {
+                processing.value = false;
+                emit('clear');
+            },
         },
-    });
+    );
 };
 </script>
 
@@ -85,9 +97,7 @@ const bulkDelete = () => {
             </Button>
             <AlertDialog v-if="bulkDeleteRoute && hasPermission('delete_' + modelName)">
                 <AlertDialogTrigger as-child>
-                    <Button size="sm" variant="destructive" :disabled="processing">
-                        Delete Selected
-                    </Button>
+                    <Button size="sm" variant="destructive" :disabled="processing"> Delete Selected </Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
                     <AlertDialogHeader>
@@ -102,9 +112,7 @@ const bulkDelete = () => {
                     </AlertDialogFooter>
                 </AlertDialogContent>
             </AlertDialog>
-            <Button size="sm" variant="ghost" @click="emit('clear')">
-                Clear
-            </Button>
+            <Button size="sm" variant="ghost" @click="emit('clear')"> Clear </Button>
         </div>
     </div>
 </template>

@@ -4,7 +4,7 @@ import { DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSep
 import type { User } from '@/types';
 import { Link, router } from '@inertiajs/vue3';
 import { LogOut, Settings, PencilRuler } from 'lucide-vue-next';
-import { hasPermission } from "@/composables/hasPermission";
+import { hasPermission } from '@/composables/hasPermission';
 
 interface Props {
     user: User;

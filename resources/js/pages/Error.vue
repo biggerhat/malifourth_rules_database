@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import SeoHead from "@/components/SeoHead.vue";
-import { Search, Home } from "lucide-vue-next";
-import { ref } from "vue";
-import { router } from "@inertiajs/vue3";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+import SeoHead from '@/components/SeoHead.vue';
+import { Search, Home } from 'lucide-vue-next';
+import { ref } from 'vue';
+import { router } from '@inertiajs/vue3';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
 
 const props = defineProps({
     status: {
@@ -54,18 +54,18 @@ const generalSearch = () => {
 <template>
     <SeoHead :title="content.title" />
 
-    <div class="min-h-[60vh] flex items-center justify-center px-4 py-10">
+    <div class="flex min-h-[60vh] items-center justify-center px-4 py-10">
         <div class="w-full max-w-lg text-center">
-            <img src='/Images/page_banner_top.webp' alt="" width="576" height="50" class="w-40 sm:w-48 mx-auto opacity-90" />
-            <p class="text-[0.7rem] font-medium uppercase tracking-[0.18em] text-primary mt-2">Error {{ props.status }}</p>
-            <h1 class="font-[family-name:var(--font-display)] text-3xl sm:text-4xl font-medium text-balance my-2">{{ content.title }}</h1>
-            <img src='/Images/page_banner_bottom.webp' alt="" width="576" height="50" class="w-40 sm:w-48 mx-auto opacity-90" />
+            <img src="/Images/page_banner_top.webp" alt="" width="576" height="50" class="mx-auto w-40 opacity-90 sm:w-48" />
+            <p class="mt-2 text-[0.7rem] font-medium tracking-[0.18em] text-primary uppercase">Error {{ props.status }}</p>
+            <h1 class="my-2 font-[family-name:var(--font-display)] text-3xl font-medium text-balance sm:text-4xl">{{ content.title }}</h1>
+            <img src="/Images/page_banner_bottom.webp" alt="" width="576" height="50" class="mx-auto w-40 opacity-90 sm:w-48" />
 
-            <p class="text-muted-foreground mt-4 max-w-sm mx-auto">{{ content.message }}</p>
+            <p class="mx-auto mt-4 max-w-sm text-muted-foreground">{{ content.message }}</p>
 
-            <div class="mt-8 relative w-full max-w-sm mx-auto">
+            <div class="relative mx-auto mt-8 w-full max-w-sm">
                 <Input type="text" placeholder="Search the rules..." class="pl-10" @keydown.enter="generalSearch" v-model="queryString" />
-                <span class="absolute start-0 inset-y-0 flex items-center justify-center px-2">
+                <span class="absolute inset-y-0 start-0 flex items-center justify-center px-2">
                     <Search class="size-5 text-muted-foreground" />
                 </span>
             </div>

@@ -1,8 +1,23 @@
 <script setup lang="ts">
 import {
-    Crow, EndOfActivation, EndOfTurn, Fortitude, Magic, Mask, Melee, Missile, Negative,
-    Positive, Pulse, Ram, SignatureAction, SpecificTime, Soulstone, Tome,
-    UnusualDefense, Warding,
+    Crow,
+    EndOfActivation,
+    EndOfTurn,
+    Fortitude,
+    Magic,
+    Mask,
+    Melee,
+    Missile,
+    Negative,
+    Positive,
+    Pulse,
+    Ram,
+    SignatureAction,
+    SpecificTime,
+    Soulstone,
+    Tome,
+    UnusualDefense,
+    Warding,
 } from '@/components/symbols';
 import { SYMBOL_TAGS } from '@/lib/content-tags';
 import type { Component } from 'vue';
@@ -34,11 +49,11 @@ const emit = defineEmits<{
 </script>
 
 <template>
-    <div class="flex gap-1 mb-2">
+    <div class="mb-2 flex gap-1">
         <div
             v-for="tag in SYMBOL_TAGS"
             :key="tag"
-            class="bg-primary rounded min-w-6 border border-primary text-secondary text-center"
+            class="min-w-6 rounded border border-primary bg-primary text-center text-secondary"
             @click="emit('insert-tag', tag)"
         >
             <component :is="symbolComponents[tag]" />

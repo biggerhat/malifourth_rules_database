@@ -1,14 +1,8 @@
-<script setup lang='ts'>
+<script setup lang="ts">
 import { computed, watch } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import { Button } from '@/components/ui/button';
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
@@ -39,13 +33,9 @@ const linkableTypeMap: Record<string, string> = {
     'App\\Models\\Index': 'index',
 };
 
-const editingType = props.navigationItem?.linkable_type
-    ? (linkableTypeMap[props.navigationItem.linkable_type] ?? null)
-    : null;
+const editingType = props.navigationItem?.linkable_type ? (linkableTypeMap[props.navigationItem.linkable_type] ?? null) : null;
 
-const editingId = props.navigationItem?.linkable_id != null
-    ? String(props.navigationItem.linkable_id)
-    : null;
+const editingId = props.navigationItem?.linkable_id != null ? String(props.navigationItem.linkable_id) : null;
 
 const form = useForm({
     title: props.navigationItem?.title ?? '',
@@ -62,11 +52,14 @@ const contentOptions = computed(() => {
     return [];
 });
 
-watch(() => form.linkable_type, (newVal, oldVal) => {
-    if (oldVal !== undefined && newVal !== oldVal) {
-        form.linkable_id = null;
-    }
-});
+watch(
+    () => form.linkable_type,
+    (newVal, oldVal) => {
+        if (oldVal !== undefined && newVal !== oldVal) {
+            form.linkable_id = null;
+        }
+    },
+);
 
 const back = () => {
     history.back();
@@ -91,7 +84,7 @@ const submit = () => {
         </CardHeader>
         <CardContent>
             <form @submit.prevent="submit">
-                <div class="grid items-center w-full gap-4">
+                <div class="grid w-full items-center gap-4">
                     <div class="flex flex-col space-y-1.5">
                         <Label for="title">Title</Label>
                         <Input id="title" type="text" required autofocus v-model="form.title" placeholder="Navigation Title" />
@@ -111,7 +104,14 @@ const submit = () => {
                                     <SelectItem value="index">Index</SelectItem>
                                 </SelectContent>
                             </Select>
-                            <CircleX class="text-destructive my-auto ml-2 cursor-pointer" v-if="form.linkable_type" @click="form.linkable_type = null; form.linkable_id = null" />
+                            <CircleX
+                                class="my-auto ml-2 cursor-pointer text-destructive"
+                                v-if="form.linkable_type"
+                                @click="
+                                    form.linkable_type = null;
+                                    form.linkable_id = null;
+                                "
+                            />
                         </div>
                         <InputError :message="form.errors.linkable_type" />
                     </div>
@@ -129,7 +129,7 @@ const submit = () => {
                                     </SelectItem>
                                 </SelectContent>
                             </Select>
-                            <CircleX class="text-destructive my-auto ml-2 cursor-pointer" v-if="form.linkable_id" @click="form.linkable_id = null" />
+                            <CircleX class="my-auto ml-2 cursor-pointer text-destructive" v-if="form.linkable_id" @click="form.linkable_id = null" />
                         </div>
                         <InputError :message="form.errors.linkable_id" />
                     </div>
@@ -145,15 +145,13 @@ const submit = () => {
                         <Label for="is_active">Active</Label>
                     </div>
 
-                    <div class="flex gap-2 mt-2">
+                    <div class="mt-2 flex gap-2">
                         <Button type="submit" class="flex-1" :disabled="form.processing">
                             <LoaderCircle v-if="form.processing" class="h-4 w-4 animate-spin" />
                             <span v-if="props.navigationItem">Update Navigation Item</span>
                             <span v-else>Create Navigation Item</span>
                         </Button>
-                        <Button type="button" variant="destructive" @click="back()">
-                            Cancel
-                        </Button>
+                        <Button type="button" variant="destructive" @click="back()"> Cancel </Button>
                     </div>
                 </div>
             </form>

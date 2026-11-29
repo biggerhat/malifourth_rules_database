@@ -1,24 +1,23 @@
 <script setup lang="ts">
-import { defineProps } from "vue";
+import { defineProps } from 'vue';
 
 const props = defineProps({
     slug: String,
     text: {
-        type: [Object,Array,String],
+        type: [Object, Array, String],
         required: false,
         default() {
             return '';
-        }
+        },
     },
     title: {
         type: String,
         required: false,
         default() {
             return '';
-        }
-    }
+        },
+    },
 });
-
 </script>
 
 <template>

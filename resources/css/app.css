@@ -2,10 +2,8 @@
 
 @import 'tw-animate-css';
 
-
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
-
 
 @font-face {
     font-family: 'Instrument Sans';
@@ -130,7 +128,7 @@
 
     @font-face {
         font-family: symbolFont;
-        src: url("../../public/font/M4E-Symbols.otf");
+        src: url('../../public/font/M4E-Symbols.otf');
     }
 }
 
@@ -240,7 +238,12 @@
         color: #000;
         text-decoration: underline;
     }
-    h1, h2, h3, h4, h5, h6 {
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
         break-after: avoid-page;
         page-break-after: avoid;
     }

@@ -204,12 +204,9 @@ class PageAdminController extends Controller
             $validated['content'] = preg_replace("/(\r|\n)/", '', nl2br($validated['content']));
         }
 
-        $highestPage = Page::orderBy('page_number', 'DESC')->first();
-        if ($highestPage) {
-            $validated['page_number'] = $highestPage->page_number + 1;
-        } else {
-            $validated['page_number'] = 1;
-        }
+        // Only brand-new pages get appended to the end; edits (and new versions of a published page)
+        // keep their place in the table of contents.
+        $validated['page_number'] = $page ? $page->page_number : ((Page::max('page_number') ?? 0) + 1);
 
         if (! $page) {
             $page = Page::create($validated);

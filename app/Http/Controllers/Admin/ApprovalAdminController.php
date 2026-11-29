@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Enums\PermissionEnum;
 use App\Http\Resources\ApprovalResource;
 use App\Models\Approval;
 use Illuminate\Http\Request;
@@ -12,11 +13,23 @@ class ApprovalAdminController extends Controller
     public function index(Request $request)
     {
         return inertia('Admin/Approvals/Index', [
-            'approvals' => ApprovalResource::collection(Approval::with('approvable')->unapproved()->orderBy('created_at', 'ASC')->get())->toArray($request),
+            // Only list what this user is actually allowed to approve.
+            'approvals' => ApprovalResource::collection(
+                Approval::with('approvable')->unapproved()->orderBy('created_at', 'ASC')->get()
+                    ->filter(fn (Approval $approval) => $this->canApprove($request, $approval))
+                    ->values()
+            )->toArray($request),
         ]);
     }
 
-    public function edit(Request $request, Approval $approval) {}
+    private function canApprove(Request $request, Approval $approval): bool
+    {
+        if (! $approval->approvable) {
+            return false;
+        }
+
+        return (bool) $request->user()?->can('approve_'.PermissionEnum::modelPermissionName(get_class($approval->approvable)));
+    }
 
     public function update(Request $request, Approval $approval)
     {
@@ -24,7 +37,10 @@ class ApprovalAdminController extends Controller
             'approved' => ['required', 'boolean'],
             'internal_notes' => ['nullable', 'string'],
         ]);
-        $title = $approval->loadMissing('approvable')->approvable->title ?? '';
+        $approval->loadMissing('approvable');
+        abort_unless($this->canApprove($request, $approval), 403);
+
+        $title = $approval->approvable->title ?? '';
 
         if ($validated['approved']) {
             $approval->update([

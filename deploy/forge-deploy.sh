@@ -12,6 +12,7 @@ if [ -f artisan ]; then
     $FORGE_PHP artisan migrate --force
 
     npm ci
+    rm -rf bootstrap/ssr  # stale chunks from an earlier build break SSR (ERR_MODULE_NOT_FOUND)
     npm run build:ssr     # builds public/build AND bootstrap/ssr/ssr.js
 
     $FORGE_PHP artisan optimize:clear

@@ -35,7 +35,7 @@
             }
         </style>
 
-        <title data-inertia>{{ config('app.name', 'Laravel') }}</title>
+        {{-- Deliberately no static title element: with SSR it renders beside the page's own and crawlers may pick the generic one. Inertia's Head component supplies it server- and client-side. --}}
 
         <link rel="icon" href="/favicon.ico" sizes="any">
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">

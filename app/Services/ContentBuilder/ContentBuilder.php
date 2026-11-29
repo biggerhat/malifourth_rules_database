@@ -55,6 +55,15 @@ class ContentBuilder
         'specifictime' => '[specific time]',
     ];
 
+    /**
+     * Structural tags. Unlike the inline formatting tags (which are swapped for HTML before
+     * tokenizing), these stay in the AST so links, tooltips and symbols can nest inside them.
+     */
+    public const STRUCTURE_TAGS = [
+        'h2', 'h3', 'h4', 'ul', 'ol', 'li', 'quote',
+        'table', 'tr', 'th', 'td', 'center', 'right',
+    ];
+
     public array $parsedContent = [];
 
     public string $jsonContent;
@@ -87,9 +96,17 @@ class ContentBuilder
         $this->jsonContent = json_encode($this->parsedContent, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
     }
 
+    /**
+     * Replace structural tags with a space so adjacent items ("one{{/li}}{{li}}two") don't run together.
+     */
+    private static function separateStructure(string $content): string
+    {
+        return preg_replace('/\{\{\/?(?:'.implode('|', self::STRUCTURE_TAGS).')\}\}/', ' ', $content);
+    }
+
     public static function toSearchable(string $content): string
     {
-        $text = self::removeInlineTags($content);
+        $text = self::removeInlineTags(self::separateStructure($content));
         $text = preg_replace('/\{\{.*?\}\}/', '', $text);
         $text = strip_tags($text);
         $text = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
@@ -100,7 +117,7 @@ class ContentBuilder
 
     public static function toPlainText(string $content): string
     {
-        $text = preg_replace('/\{\{.*?\}\}/', '', $content);
+        $text = preg_replace('/\{\{.*?\}\}/', '', self::separateStructure($content));
         $text = str_replace('<br />', ' ', $text);
         $text = preg_replace('/\s+/', ' ', $text);
 
@@ -276,6 +293,15 @@ class ContentBuilder
     private function parseBasicElements(): string
     {
         $escaped = htmlspecialchars($this->stringContent, ENT_NOQUOTES, 'UTF-8');
+        // Line breaks around structural tags are layout, not content: drop them so lists,
+        // tables and headings don't pick up stray <br /> elements.
+        $gap = '(?:\s|&lt;br\s*\/?&gt;)*';
+        $escaped = preg_replace(
+            '/'.$gap.'(\{\{\/?(?:'.implode('|', self::STRUCTURE_TAGS).')\}\})'.$gap.'/',
+            '$1',
+            $escaped,
+        );
+
         $nl2br = nl2br($escaped);
 
         return str_replace([
@@ -285,6 +311,10 @@ class ContentBuilder
             '{{/i}}',
             '{{u}}',
             '{{/u}}',
+            '{{s}}',
+            '{{/s}}',
+            '{{mark}}',
+            '{{/mark}}',
             '{{hr /}}',
             '{{xl}}',
             '{{/xl}}',
@@ -304,6 +334,10 @@ class ContentBuilder
             '</i>',
             '<u>',
             '</u>',
+            '<s>',
+            '</s>',
+            '<mark class="rounded bg-yellow-200/70 px-0.5 dark:bg-yellow-500/30">',
+            '</mark>',
             '<hr />',
             '<span class="text-xl">',
             '</span>',
@@ -415,18 +449,12 @@ class ContentBuilder
             }
 
             foreach ($node as $tag => $data) {
-                if (! isset($data['slug'])) {
-                    continue; // skip if no slug
+                if (isset($data['slug'])) {
+                    $this->pluckedTagResults[$tag][] = $data['slug'];
                 }
 
-                // Initialize the array for the tag
-                if (! isset($this->pluckedTagResults[$tag])) {
-                    $this->pluckedTagResults[$tag] = [];
-                }
-
-                $this->pluckedTagResults[$tag][] = $data['slug'];
-
-                // If nested text exists, recurse
+                // Recurse into nested content, whether or not this tag has a slug
+                // (structural tags like lists and tables have none).
                 if (isset($data['text']) && is_array($data['text'])) {
                     $this->pluckTagSlugs($data['text']);
                 }

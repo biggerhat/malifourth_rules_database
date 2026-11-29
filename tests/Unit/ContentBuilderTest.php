@@ -130,3 +130,52 @@ it('builds searchable text with tags and entities stripped', function () {
 
     expect($result)->toBe('Rules & RegulationsMore text');
 });
+
+it('keeps structural tags in the tree so inline tags can nest inside them', function () {
+    $builder = new ContentBuilder('{{ul}}{{li}}Move {{pageLink=movement}}here{{/pageLink}}{{/li}}{{li}}Second{{/li}}{{/ul}}');
+
+    expect($builder->getParsedContent())->toBe([
+        ['ul' => ['text' => [
+            ['li' => ['text' => [
+                ['text' => 'Move '],
+                ['pageLink' => ['slug' => 'movement', 'text' => 'here']],
+            ]]],
+            ['li' => ['text' => 'Second']],
+        ]]],
+    ]);
+});
+
+it('drops newlines and br tags around structural tags but keeps them in text', function () {
+    $builder = new ContentBuilder("{{h2}}Title{{/h2}}\n<br />\n{{ul}}\n{{li}}One{{/li}}\n{{li}}Two<br />lines{{/li}}\n{{/ul}}");
+
+    expect($builder->getParsedContent())->toBe([
+        ['h2' => ['text' => 'Title']],
+        ['ul' => ['text' => [
+            ['li' => ['text' => 'One']],
+            ['li' => ['text' => 'Two<br />lines']],
+        ]]],
+    ]);
+});
+
+it('parses tables and quotes and collects slugs from inside them', function () {
+    $builder = new ContentBuilder('{{table}}{{tr}}{{th}}Name{{/th}}{{/tr}}{{tr}}{{td}}{{sectionLink=cover}}Cover{{/sectionLink}}{{/td}}{{/tr}}{{/table}}{{quote}}Hi{{/quote}}');
+
+    expect($builder->getTagSlugs())->toBe(['sectionLink' => ['cover']])
+        ->and($builder->getParsedContent()[1])->toBe(['quote' => ['text' => 'Hi']]);
+});
+
+it('converts strikethrough and highlight tags into safe html', function () {
+    $builder = new ContentBuilder('{{s}}gone{{/s}} {{mark}}key{{/mark}}');
+
+    expect($builder->getParsedContent()[0]['text'])
+        ->toContain('<s>gone</s>')
+        ->toContain('<mark')
+        ->toContain('key</mark>');
+});
+
+it('keeps list items and headings apart in searchable and plain text', function () {
+    $content = '{{h2}}Title{{/h2}}{{ul}}{{li}}one{{/li}}{{li}}two{{/li}}{{/ul}}';
+
+    expect(ContentBuilder::toSearchable($content))->toBe('Title one two')
+        ->and(ContentBuilder::toPlainText($content))->toBe('Title one two');
+});

@@ -34,16 +34,18 @@ const origin = computed(() => {
 
 const canonicalUrl = computed(() => (props.noindex && !props.canonical ? null : (props.canonical ?? currentUrl.value)));
 const image = computed(() => props.ogImage ?? (origin.value ? `${origin.value}/android-chrome-512x512.png` : null));
+// Never ship a page without a description: fall back to a generic one built from the title.
+const metaDescription = computed(() => props.description || `${props.title} — Malifaux 4th Edition Rules Compendium.`);
 const jsonLdString = computed(() => (props.jsonLd ? JSON.stringify(props.jsonLd).replace(/</g, '\\u003c') : null));
 </script>
 
 <template>
     <Head :title="props.title">
-        <meta v-if="props.description" head-key="description" name="description" :content="props.description" />
+        <meta head-key="description" name="description" :content="metaDescription" />
         <link v-if="canonicalUrl" head-key="canonical" rel="canonical" :href="canonicalUrl" />
         <meta v-if="props.noindex" head-key="robots" name="robots" content="noindex, follow" />
         <meta head-key="og:title" property="og:title" :content="props.title" />
-        <meta v-if="props.description" head-key="og:description" property="og:description" :content="props.description" />
+        <meta head-key="og:description" property="og:description" :content="metaDescription" />
         <meta head-key="og:type" property="og:type" :content="props.ogType ?? 'website'" />
         <meta v-if="canonicalUrl" head-key="og:url" property="og:url" :content="canonicalUrl" />
         <meta v-if="image" head-key="og:image" property="og:image" :content="image" />

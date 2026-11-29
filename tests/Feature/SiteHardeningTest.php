@@ -57,3 +57,10 @@ it('sends a report-only CSP and emits the nonce on the inline theme script', fun
     preg_match('/nonce-([A-Za-z0-9]{40})/', $csp, $m);
     $response->assertSee('nonce="'.$m[1].'"', false);
 });
+
+it('does not apply the CSP to the api docs', function () {
+    $response = $this->get('/docs/api');
+
+    expect($response->headers->get('Content-Security-Policy-Report-Only'))->toBeNull()
+        ->and($response->headers->get('X-Content-Type-Options'))->toBe('nosniff');
+});

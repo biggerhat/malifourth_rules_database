@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\Response;
 class SecurityHeaders
 {
     /**
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
+     * @param  Closure(Request): (Response)  $next
      */
     public function handle(Request $request, Closure $next): Response
     {
@@ -26,6 +26,12 @@ class SecurityHeaders
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+
+        // The API docs (Scramble/Stoplight) and Telescope load their own scripts/CDN assets and are not
+        // public pages, so they are excluded from the policy.
+        if ($request->is('docs/*', 'docs', 'telescope', 'telescope/*')) {
+            return $response;
+        }
 
         // Report-only first: collect violations in the browser console without breaking pages.
         // Promote to `Content-Security-Policy` once a clean run is confirmed in production.

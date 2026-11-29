@@ -64,3 +64,9 @@ it('does not apply the CSP to the api docs', function () {
     expect($response->headers->get('Content-Security-Policy-Report-Only'))->toBeNull()
         ->and($response->headers->get('X-Content-Type-Options'))->toBe('nosniff');
 });
+
+it('does not ship a static title element in the root layout (it duplicates the SSR page title)', function () {
+    $layout = file_get_contents(resource_path('views/app.blade.php'));
+
+    expect(preg_match('/<title\b/i', $layout))->toBe(0);
+});

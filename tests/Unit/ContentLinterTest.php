@@ -34,3 +34,7 @@ it('flags mixed line breaks, raw html, stray braces and empty tags', function ()
     expect(codes('a }} b'))->toContain('stray_braces');
     expect(codes('{{b}}{{/b}}'))->toContain('empty_tag');
 });
+
+it('accepts the structural, strikethrough and highlight tags', function () {
+    expect(codes('{{h2}}T{{/h2}}{{ul}}{{li}}a{{/li}}{{/ul}}{{table}}{{tr}}{{td}}x{{/td}}{{/tr}}{{/table}}{{quote}}q{{/quote}}{{s}}x{{/s}}{{mark}}y{{/mark}}'))->toBe([]);
+});

@@ -1,12 +1,17 @@
 <script setup lang="ts">
 import { h } from 'vue';
-import { COMPONENT_MAP } from '@/lib/content-tags';
+import { COMPONENT_MAP, isStructureTag } from '@/lib/content-tags';
 import ParsedContent from '@/components/ParsedContent.vue';
 
 defineProps({
     content: {
         type: [Object, Array, String],
         required: true,
+    },
+    // Render without a wrapper element, so <ul>/<table>/<h2> children aren't wrapped in a stray <div>.
+    bare: {
+        type: Boolean,
+        default: false,
     },
 });
 
@@ -39,7 +44,7 @@ function getProps(item) {
     const itemProps = { ...data };
 
     if (Array.isArray(data.text)) {
-        itemProps.text = h(ParsedContent, { content: data.text });
+        itemProps.text = h(ParsedContent, { content: data.text, bare: isStructureTag(tag) });
     }
 
     return itemProps;
@@ -47,9 +52,14 @@ function getProps(item) {
 </script>
 
 <template>
-    <div>
+    <div v-if="!bare">
         <template v-for="(item, index) in content" :key="index">
             <component :is="resolveComponent(item)" v-bind="getProps(item)" />
         </template>
     </div>
+    <template v-else>
+        <template v-for="(item, index) in content" :key="index">
+            <component :is="resolveComponent(item)" v-bind="getProps(item)" />
+        </template>
+    </template>
 </template>

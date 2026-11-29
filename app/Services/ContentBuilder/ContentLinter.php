@@ -10,7 +10,7 @@ namespace App\Services\ContentBuilder;
  */
 class ContentLinter
 {
-    public const FORMATTING_TAGS = ['b', 'i', 'u', 'xl', 'lg', 'sm', 'xs'];
+    public const FORMATTING_TAGS = ['b', 'i', 'u', 's', 'mark', 'xl', 'lg', 'sm', 'xs'];
 
     public const SLUG_TAGS = ['indexTooltip', 'sectionLink', 'pageLink', 'Link'];
 
@@ -35,6 +35,7 @@ class ContentLinter
             self::SLUG_TAGS,
             self::BLOCK_EMBED_TAGS,
             self::VOID_TAGS,
+            ContentBuilder::STRUCTURE_TAGS,
             ContentBuilder::SYMBOL_TAGS,
         );
 

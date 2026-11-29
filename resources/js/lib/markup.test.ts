@@ -7,7 +7,9 @@ describe('markup <-> document', () => {
     it.each([
         'Plain text',
         'Some {{b}}bold{{/b}} and {{i}}italic{{/i}} and {{u}}underlined{{/u}}',
-        '{{b}}bold {{i}}both{{/i}}{{/b}}',
+        '{{i}}italic {{b}}both{{/b}}{{/i}}',
+        '{{b}}1. Used “{{sectionLink=once}}once per turn{{/sectionLink}}”{{/b}}',
+        'detailed below: <br />{{index=a /}}{{index=b /}}',
         'Gain {{crow /}} and {{magic /}} symbols',
         'See {{sectionLink=line-of-sight}}Line of Sight{{/sectionLink}} and {{pageLink=movement}}Movement{{/pageLink}}',
         '{{indexTooltip=blast}}Blast{{/indexTooltip}} text',
@@ -35,13 +37,13 @@ describe('markup <-> document', () => {
         const nodes = doc.content![0].content!;
 
         expect(nodes.map((n) => n.text)).toEqual(['see ', 'cover', ' rules']);
-        expect(nodes[1].marks!.map((m) => m.type)).toEqual(['sectionLink', 'bold']);
-        // Links are written outermost so every renderer can nest them.
-        expect(docToMarkup(doc)).toBe('{{b}}see {{/b}}{{sectionLink=cover}}{{b}}cover{{/b}}{{/sectionLink}}{{b}} rules{{/b}}');
+        expect(nodes[1].marks!.map((m) => m.type).sort()).toEqual(['bold', 'sectionLink']);
+        // Existing nesting is kept: bold stays open around the link.
+        expect(docToMarkup(doc)).toBe('{{b}}see {{sectionLink=cover}}cover{{/sectionLink}} rules{{/b}}');
     });
 
     it('is stable after the first pass', () => {
-        const messy = '{{i}}{{b}}x{{/b}}{{/i}} {{b}}{{sectionLink=a}}y{{/sectionLink}}{{/b}}';
+        const messy = '{{b}}{{i}}x{{/i}}{{/b}} {{sectionLink=a}}{{b}}y{{/b}}{{/sectionLink}}';
         const once = canonicalMarkup(messy);
 
         expect(canonicalMarkup(once)).toBe(once);

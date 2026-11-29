@@ -72,8 +72,9 @@ const EMBED_TAGS: Record<string, string> = { sectionEmbed: 'section', indexEmbed
 
 const STRUCTURE = new Set(['h2', 'h3', 'h4', 'ul', 'ol', 'li', 'quote', 'table', 'tr', 'th', 'td', 'center', 'right']);
 
-// Outer-to-inner order used when writing marks, so output is deterministic.
-const MARK_ORDER = ['link', 'sectionLink', 'pageLink', 'indexTooltip', 'textSize', 'bold', 'italic', 'underline', 'strike', 'highlight'];
+// Outer-to-inner order used when several marks open at the same point, so output is deterministic.
+// (Marks that are already open keep their nesting, so existing markup is not reshuffled.)
+const MARK_ORDER = ['textSize', 'bold', 'italic', 'underline', 'strike', 'highlight', 'link', 'sectionLink', 'pageLink', 'indexTooltip'];
 
 // --------------------------------------------------------------------------------------------
 // Parsing: markup -> tree
@@ -281,25 +282,28 @@ function flowToBlocks(flow: Flow[], align: string | null, contained: boolean): D
     const blocks: DocNode[] = [];
     let run: DocNode[] = [];
 
-    const flush = (touchesStart: boolean, touchesEnd: boolean) => {
-        let nodes = run;
-        run = [];
-        nodes = trimEdges(nodes, touchesStart, touchesEnd);
-        if (nodes.length) blocks.push(...paragraphs(nodes, align));
-    };
+    let prevStructural = false;
 
-    let sawBlock = false;
+    // Whitespace/breaks next to {{hr /}} and embeds are content (the server only swallows them next to
+    // structural tags), so only trim at edges that touch a structural tag or its container.
+    const flushRun = (nextStructural: boolean) => {
+        const nodes = trimEdges(run, contained || prevStructural, contained || nextStructural);
+        run = [];
+        if (!nodes.length || nodes.every((n) => n.type === 'text' && !n.text!.trim())) return;
+        blocks.push(...paragraphs(nodes, align));
+    };
 
     for (const item of flow) {
         if ('inline' in item) {
             run.push(item.inline);
             continue;
         }
-        flush(contained || sawBlock, true);
+        const structural = !['horizontalRule', 'sectionEmbed', 'indexEmbed'].includes(item.block.type);
+        flushRun(structural);
         blocks.push(applyAlign(item.block, align));
-        sawBlock = true;
+        prevStructural = structural;
     }
-    flush(contained || sawBlock, contained);
+    flushRun(contained);
 
     return blocks;
 }
@@ -408,14 +412,21 @@ function inlineToMarkup(nodes: DocNode[] | undefined): string {
 
     for (const node of nodes ?? []) {
         const marks = node.type === 'text' ? orderedMarks(node.marks) : [];
+        const wanted = new Set(marks.map(markKey));
 
-        // Keep the longest shared prefix open; close the rest innermost-first.
-        let keep = 0;
-        while (keep < open.length && keep < marks.length && markKey(open[keep]) === markKey(marks[keep])) keep++;
-
+        // Close from the first open mark this node doesn't have (everything inside it closes too).
+        let keep = open.findIndex((m) => !wanted.has(markKey(m)));
+        if (keep === -1) keep = open.length;
         for (let k = open.length - 1; k >= keep; k--) out += closeTag(open[k]);
-        for (let k = keep; k < marks.length; k++) out += openTag(marks[k]);
-        open = marks;
+        open = open.slice(0, keep);
+
+        // Open what's missing; marks that stayed open keep their original nesting.
+        const stillOpen = new Set(open.map(markKey));
+        for (const mark of marks) {
+            if (stillOpen.has(markKey(mark))) continue;
+            out += openTag(mark);
+            open.push(mark);
+        }
 
         if (node.type === 'text') out += node.text ?? '';
         else if (node.type === 'hardBreak') out += '<br />';

@@ -8,7 +8,11 @@ import { canonicalMarkup, docToMarkup, markupToDoc } from './markup';
  *   CONTENT_EXPORT=/path/to/content-export.json npx vitest run resources/js/lib/markup.content.test.ts
  */
 const path = process.env.CONTENT_EXPORT ?? 'storage/app/content-export.json';
-const rows: { model: string; id: number; field: string; content: string }[] = existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : [];
+const all: { model: string; id: number; field: string; content: string }[] = existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : [];
+
+// Known-corrupt source data: `{{{i}}{{/i}}{/b}}` where `{{/b}}` was meant (an unclosed {{b}}). Fix in the admin, then drop these.
+const KNOWN_BAD = new Set(['Faq#39.answer', 'Faq#98.answer']);
+const rows = all.filter((r) => !KNOWN_BAD.has(`${r.model}#${r.id}.${r.field}`));
 
 // Whitespace and trailing-space normalisation the editor is allowed to make.
 const loose = (s: string) =>

@@ -1,29 +1,39 @@
-import { createInertiaApp, Head, Link } from '@inertiajs/vue3';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { createInertiaApp, Head, Link } from '@inertiajs/vue3';
 import createServer from '@inertiajs/vue3/server';
 import { renderToString } from '@vue/server-renderer';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createSSRApp, DefineComponent, h } from 'vue';
-import { ZiggyVue } from 'ziggy-js';
+import { route as ziggyRoute, ZiggyVue } from 'ziggy-js';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Malifaux 4th Edition Rules Compendium';
 
-createServer((page) =>
-    createInertiaApp({
-        page,
-        render: renderToString,
-        title: (title) => `${title} - ${appName}`,
-        resolve: resolvePage,
-        setup: ({ App, props, plugin }) =>
-            createSSRApp({ render: () => h(App, props) })
-                .use(plugin)
-                .use(ZiggyVue, {
-                    ...page.props.ziggy,
-                    location: new URL(page.props.ziggy.location),
-                })
-                .component('Link', Link)
-                .component('Head', Head),
-    }),
+createServer(
+    (page) => {
+        const ziggy = {
+            ...page.props.ziggy,
+            location: new URL(page.props.ziggy.location),
+        };
+
+        // Components call `route()` from <script setup>, which expects the global the browser gets from
+        // the @routes Blade tag. There is no such global in the SSR process, so every render threw
+        // "route is not defined" and Inertia silently fell back to client-side rendering.
+        // Safe as a shared global: the SSR server renders one request at a time per worker.
+        (globalThis as any).route = (name?: any, params?: any, absolute?: boolean) => ziggyRoute(name, params, absolute, ziggy as any);
+
+        return createInertiaApp({
+            page,
+            render: renderToString,
+            title: (title) => (!title || title === appName ? appName : `${title} - ${appName}`),
+            resolve: resolvePage,
+            setup: ({ App, props, plugin }) =>
+                createSSRApp({ render: () => h(App, props) })
+                    .use(plugin)
+                    .use(ZiggyVue, ziggy)
+                    .component('Link', Link)
+                    .component('Head', Head),
+        });
+    },
     { cluster: true },
 );
 

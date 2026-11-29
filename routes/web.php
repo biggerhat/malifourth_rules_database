@@ -20,7 +20,7 @@ Route::get('/command', CommandController::class)->name('command');
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 
 Route::get('/robots.txt', function () {
-    return response("User-agent: *\nDisallow: /docs/\nSitemap: ".route('sitemap')."\n")
+    return response("User-agent: *\nDisallow: /docs/\nDisallow: /admin\nDisallow: /search\nDisallow: /command\nDisallow: /login\nDisallow: /register\nDisallow: /settings\nDisallow: /api/\nSitemap: ".route('sitemap')."\n")
         ->header('Content-Type', 'text/plain');
 })->name('robots');
 

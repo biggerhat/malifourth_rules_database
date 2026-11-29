@@ -55,6 +55,22 @@ const props = defineProps({
     }
 });
 
+const faqLd = computed(() => {
+    if (!props.faq || props.viewing_old_version || !props.faq.answer_text) return null;
+
+    return {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: [
+            {
+                '@type': 'Question',
+                name: props.faq.title_text,
+                acceptedAnswer: { '@type': 'Answer', text: props.faq.answer_text },
+            },
+        ],
+    };
+});
+
 const isListMode = !props.faq && props.categories;
 
 const searchQuery = ref('');
@@ -118,6 +134,7 @@ onMounted(() => {
         :description="props.faq ? props.faq.meta_description : null"
         :canonical="props.viewing_old_version ? props.current_version_url : null"
         :noindex="props.viewing_old_version"
+        :json-ld="faqLd"
     />
 
     <div
@@ -186,12 +203,12 @@ onMounted(() => {
 
             <!-- Banner -->
             <div class="w-full max-w-2xl mx-auto text-center py-4">
-                <img src='/Images/page_banner_top.png' alt="" class="w-40 sm:w-48 mx-auto opacity-90" />
+                <img src='/Images/page_banner_top.webp' alt="" width="576" height="50" class="w-40 sm:w-48 mx-auto opacity-90" />
                 <h1 class="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-medium text-balance my-1">
                     <template v-if="!props.faq">Frequently Asked Questions</template>
                     <template v-else>{{ props.faq.category_label }}</template>
                 </h1>
-                <img src='/Images/page_banner_bottom.png' alt="" class="w-40 sm:w-48 mx-auto opacity-90" />
+                <img src='/Images/page_banner_bottom.webp' alt="" width="576" height="50" class="w-40 sm:w-48 mx-auto opacity-90" />
             </div>
 
             <!-- ═══ Listing mode ═══ -->

@@ -98,6 +98,7 @@ class FaqController extends Controller
             'title' => ContentBuilder::hydrateCached($faq->title, "faq:{$faq->id}:title", $faq->published_at),
             'title_text' => ContentBuilder::toPlainText($faq->title),
             'meta_description' => Str::limit(ContentBuilder::toSearchable($faq->answer ?? ''), 155),
+            'answer_text' => ContentBuilder::toSearchable($faq->answer ?? ''),
             'slug' => $faq->slug,
             'category' => $faq->category->value,
             'category_label' => $faq->category->label(),

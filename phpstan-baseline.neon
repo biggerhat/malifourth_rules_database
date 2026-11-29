@@ -159,19 +159,19 @@ parameters:
 		-
 			message: '#^Cannot access property \$value on string\.$#'
 			identifier: property.nonObject
-			count: 4
+			count: 3
 			path: app/Http/Controllers/Rules/GainingGroundsController.php
 
 		-
 			message: '#^Cannot call method format\(\) on string\.$#'
 			identifier: method.nonObject
-			count: 9
+			count: 8
 			path: app/Http/Controllers/Rules/GainingGroundsController.php
 
 		-
 			message: '#^Cannot call method label\(\) on string\.$#'
 			identifier: method.nonObject
-			count: 5
+			count: 3
 			path: app/Http/Controllers/Rules/GainingGroundsController.php
 
 		-
@@ -231,7 +231,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$slug\.$#'
 			identifier: property.notFound
-			count: 4
+			count: 5
 			path: app/Http/Resources/API/V1/SchemeResource.php
 
 		-

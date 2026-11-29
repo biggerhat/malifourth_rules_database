@@ -35,7 +35,7 @@ class SearchController extends Controller
 
     public function view(Request $request)
     {
-        $queryString = $request->input('q');
+        $queryString = trim((string) $request->input('q', ''));
         $queryParameters = $this->parseQueryString($queryString);
         $selectedTypes = $this->parseTypes($request->input('types'));
         $page = max(1, (int) $request->input('page', 1));
@@ -201,7 +201,10 @@ class SearchController extends Controller
     private function applySearchTerms(Builder $query, array $terms): Builder
     {
         if (DB::connection()->getDriverName() === 'mysql') {
+            // Strip boolean-mode operators so user input can't cause MATCH syntax errors.
             $booleanQuery = collect($terms)
+                ->map(fn ($term) => trim(preg_replace('/[+\-><()~*"@]+/', ' ', $term)))
+                ->filter()
                 ->map(fn ($term) => str_contains($term, ' ') ? '+"'.$term.'"' : '+'.$term)
                 ->implode(' ');
 
@@ -211,9 +214,10 @@ class SearchController extends Controller
         }
 
         foreach ($terms as $term) {
-            $query->where(function ($subQ) use ($term) {
-                $subQ->where('title', 'LIKE', "%{$term}%")
-                    ->orWhere('searchable_text', 'LIKE', "%{$term}%");
+            $like = '%'.addcslashes($term, '%_\\').'%';
+            $query->where(function ($subQ) use ($like) {
+                $subQ->where('title', 'LIKE', $like)
+                    ->orWhere('searchable_text', 'LIKE', $like);
             });
         }
 

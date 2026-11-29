@@ -89,3 +89,14 @@ it('paginates search results without duplicating items across pages', function (
     $pageTwoIds = collect($pageTwoTitles)->pluck('id');
     expect($pageOneIds->intersect($pageTwoIds))->toBeEmpty();
 });
+
+it('does not error when the search query is missing or empty', function () {
+    $this->get(route('search'))->assertOk();
+    $this->get(route('search', ['q' => '   ']))->assertOk();
+});
+
+it('does not error on boolean-mode operator characters in the query', function () {
+    Page::factory()->published()->create(['title' => 'Movement', 'content' => 'walking rules']);
+
+    $this->get(route('search', ['q' => '-"+*(walking']))->assertOk();
+});

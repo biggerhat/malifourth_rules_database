@@ -9,14 +9,14 @@ import { ChevronLeft, Printer } from "lucide-vue-next";
 const printPage = () => window.print();
 
 const factionLogos: Record<string, string> = {
-    arcanists: '/Images/Logos/M4E-Logo_Arcanists-B.png',
-    bayou: '/Images/Logos/M4E-Logo_Bayou-B.png',
-    guild: '/Images/Logos/M4E-Logo_Guild-B.png',
-    explorers_society: '/Images/Logos/M4E-Logo_Explorers-B.png',
-    neverborn: '/Images/Logos/M4E-Logo_Neverborn-B.png',
-    outcasts: '/Images/Logos/M4E-Logo_Outcasts-B.png',
-    resurrectionists: '/Images/Logos/M4E-Logo_Resurrectionists-B.png',
-    ten_thunders: '/Images/Logos/M4E-Logo_Ten-Thunders-B.png',
+    arcanists: '/Images/Logos/M4E-Logo_Arcanists-B.webp',
+    bayou: '/Images/Logos/M4E-Logo_Bayou-B.webp',
+    guild: '/Images/Logos/M4E-Logo_Guild-B.webp',
+    explorers_society: '/Images/Logos/M4E-Logo_Explorers-B.webp',
+    neverborn: '/Images/Logos/M4E-Logo_Neverborn-B.webp',
+    outcasts: '/Images/Logos/M4E-Logo_Outcasts-B.webp',
+    resurrectionists: '/Images/Logos/M4E-Logo_Resurrectionists-B.webp',
+    ten_thunders: '/Images/Logos/M4E-Logo_Ten-Thunders-B.webp',
 };
 
 const props = defineProps({
@@ -137,12 +137,12 @@ const props = defineProps({
 
         <!-- Banner -->
         <div class="w-full max-w-2xl mx-auto text-center py-4">
-            <img src='/Images/page_banner_top.png' alt="" class="w-40 sm:w-48 mx-auto opacity-90" />
+            <img src='/Images/page_banner_top.webp' alt="" width="576" height="50" class="w-40 sm:w-48 mx-auto opacity-90" />
             <h1 class="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-medium text-balance my-1">{{ props.card_name }}</h1>
-            <img src='/Images/page_banner_bottom.png' alt="" class="w-40 sm:w-48 mx-auto opacity-90" />
+            <img src='/Images/page_banner_bottom.webp' alt="" width="576" height="50" class="w-40 sm:w-48 mx-auto opacity-90" />
         </div>
         <p class="flex items-center justify-center gap-2 text-center text-[0.65rem] font-medium uppercase tracking-[0.18em] text-primary -mt-2 mb-4">
-            <img v-if="factionLogos[props.faction]" :src="factionLogos[props.faction]" alt="" class="h-4 w-auto" />
+            <img v-if="factionLogos[props.faction]" :src="factionLogos[props.faction]" alt="" width="40" height="16" class="h-4 w-auto" />
             {{ props.faction_label }}
         </p>
 

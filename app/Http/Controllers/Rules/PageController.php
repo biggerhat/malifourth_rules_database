@@ -7,6 +7,7 @@ use App\Models\Page;
 use App\Services\ContentBuilder\ContentBuilder;
 use App\Services\ContentReferencesService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class PageController extends Controller
@@ -60,14 +61,19 @@ class PageController extends Controller
     {
         $content = ContentBuilder::hydrateCached($page->content ?? '', "page:{$page->id}", $page->published_at);
 
-        return inertia('Rules/PageView', array_merge([
-            'pages' => Page::orderBy('page_number', 'ASC')->published()->get()->map(function (Page $p) {
+        // The table of contents is identical on every page view and only changes on publish.
+        $pages = Cache::remember('rules-toc:'.(Page::published()->max('published_at') ?? 'none'), now()->addHour(), function () {
+            return Page::orderBy('page_number', 'ASC')->published()->get()->map(function (Page $p) {
                 return [
                     'slug' => $p->slug,
                     'title' => ContentBuilder::parseTitleTags($p->title),
                     'page_number' => $p->page_number,
                 ];
-            }),
+            })->values()->all();
+        });
+
+        return inertia('Rules/PageView', array_merge([
+            'pages' => $pages,
             'title' => ContentBuilder::parseTitleTags($page->title),
             'title_text' => ContentBuilder::toPlainText($page->title),
             'meta_description' => Str::limit(ContentBuilder::toSearchable($page->content ?? ''), 155),

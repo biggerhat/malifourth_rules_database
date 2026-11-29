@@ -35,7 +35,7 @@ const generalSearch = () => {
 
 <template>
     <SeoHead
-        title="Malifaux 4th Edition Rules Compendium"
+        title="Rules Compendium"
         description="A free, searchable Malifaux 4th Edition rules compendium with FAQs, errata, a glossary and Gaining Grounds seasons, strategies and schemes."
         :json-ld="{
             '@context': 'https://schema.org',

@@ -44,7 +44,7 @@ const generalSearch = () => {
             url: $page.props.ziggy.location,
             potentialAction: {
                 '@type': 'SearchAction',
-                target: `${$page.props.ziggy.location}/search?q={search_term_string}`,
+                target: route('search') + '?q={search_term_string}',
                 'query-input': 'required name=search_term_string',
             },
         }"

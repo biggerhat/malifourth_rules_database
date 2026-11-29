@@ -41,7 +41,7 @@ const commandRoute = (route) => {
     open.value = false;
 };
 
-const isMac = /Mac|iPod|iPhone|iPad/.test(navigator.platform);
+const isMac = typeof navigator !== 'undefined' && /Mac|iPod|iPhone|iPad/.test(navigator.platform);
 
 function toggleDialog() {
     if (!Object.keys(commandSearch.value).length) {

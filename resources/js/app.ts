@@ -11,7 +11,7 @@ const appName = import.meta.env.VITE_APP_NAME || 'Malifaux 4th Edition Rules Com
 
 createInertiaApp({
     title: (title) => {
-        if (!title) {
+        if (!title || title === appName) {
             return appName;
         }
 

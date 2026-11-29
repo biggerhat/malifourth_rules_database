@@ -1,0 +1,10 @@
+User-agent: *
+Disallow: /docs/
+Disallow: /admin
+Disallow: /search
+Disallow: /command
+Disallow: /login
+Disallow: /register
+Disallow: /settings
+Disallow: /api/
+Sitemap: https://malifauxrules.com/sitemap.xml

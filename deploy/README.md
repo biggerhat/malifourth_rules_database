@@ -17,3 +17,10 @@
 5. **CSP:** the header is `Content-Security-Policy-Report-Only`. After a clean browsing pass with the dev console
    open, rename it to `Content-Security-Policy` in `app/Http/Middleware/SecurityHeaders.php`.
 6. `APP_ENV=production`, `APP_DEBUG=false`.
+
+## Troubleshooting SSR (meta tags missing in `curl` output)
+- The deploy script must run `npm run build:ssr` (Forge's default only runs `npm run build`), otherwise
+  `bootstrap/ssr/ssr.js` doesn't exist and the daemon can't render. Check: `ls bootstrap/ssr/ssr.js`.
+- Daemon status/logs: Forge > Daemons, or `sudo supervisorctl status`; manual test: `php artisan inertia:check-ssr`.
+- Inertia silently falls back to client rendering when the renderer is unreachable, so the site keeps working either way.
+- `robots.txt` is a static file in `public/` (the Laravel route remains as a fallback); keep its Sitemap URL in sync with the domain.

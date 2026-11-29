@@ -30,17 +30,23 @@ const props = defineProps({
     indices: {
         type: [Object, Array],
         required: false,
-        default() { return {}; },
+        default() {
+            return {};
+        },
     },
     pages: {
         type: [Object, Array],
         required: false,
-        default() { return {}; },
+        default() {
+            return {};
+        },
     },
     sections: {
         type: [Object, Array],
         required: false,
-        default() { return {}; },
+        default() {
+            return {};
+        },
     },
 });
 
@@ -99,7 +105,7 @@ const removeElement = (uniqueIndex) => {
 };
 
 const changeTextContent = (content) => {
-    const normalized = content.replace(/\n/g, "<br />");
+    const normalized = content.replace(/\n/g, '<br />');
     emit('update:elementContent', { text: customTagsToSegments(normalized), uniqueIndex: props.uniqueIndex });
     editorOpen.value = false;
 };
@@ -107,11 +113,11 @@ const changeTextContent = (content) => {
 
 <template>
     <div class="my-1 border border-border" v-if="!editorOpen">
-        <div class="bg-background block flex justify-between p-1 text-sm">
+        <div class="block flex justify-between bg-background p-1 text-sm">
             <div>{{ getProps(element).title ?? 'Text' }}</div>
             <div>
-                <CircleMinusIcon v-if="!collapsed" @click="toggleCollapse()" class="text-primary mr-1 inline w-5" />
-                <CirclePlusIcon v-else @click="toggleCollapse()" class="text-primary mr-1 inline w-5" />
+                <CircleMinusIcon v-if="!collapsed" @click="toggleCollapse()" class="mr-1 inline w-5 text-primary" />
+                <CirclePlusIcon v-else @click="toggleCollapse()" class="mr-1 inline w-5 text-primary" />
                 <CircleEllipsisIcon v-if="element.text !== undefined" @click="openEditor" class="mr-1 inline w-5 text-primary" />
                 <AlertDialog>
                     <AlertDialogTrigger as-child>

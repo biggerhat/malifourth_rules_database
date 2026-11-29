@@ -1,56 +1,49 @@
 <script setup lang="ts">
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipProvider,
-    TooltipTrigger
-} from '@/components/ui/tooltip'
-import { computed, defineProps } from "vue";
-import ParsedContent from "@/components/ParsedContent.vue";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { computed, defineProps } from 'vue';
+import ParsedContent from '@/components/ParsedContent.vue';
 
 const props = defineProps({
     slug: String,
     text: {
-        type: [Object,Array,String],
+        type: [Object, Array, String],
         required: false,
         default() {
             return '';
-        }
+        },
     },
     type: {
         type: String,
         required: false,
         default() {
             return 'text';
-        }
+        },
     },
     title: {
         type: String,
         required: false,
         default() {
             return '';
-        }
+        },
     },
     image: {
         type: String,
         required: false,
         default() {
             return null;
-        }
+        },
     },
     content: {
         type: [Array, Object, String],
         required: false,
         default() {
             return null;
-        }
-    }
+        },
+    },
 });
 
 const textComponent = computed(() => {
-    return typeof props.text === 'string'
-        ? { render: () => props.text }
-        : props.text
+    return typeof props.text === 'string' ? { render: () => props.text } : props.text;
 });
 </script>
 
@@ -62,7 +55,7 @@ const textComponent = computed(() => {
                     <component :is="textComponent" />
                 </slot>
             </TooltipTrigger>
-            <TooltipContent class="max-w-80 text-primary bg-background border-primary border rounded">
+            <TooltipContent class="max-w-80 rounded border border-primary bg-background text-primary">
                 <span v-if="props.type === 'text'">
                     <ParsedContent :content="props.content" />
                 </span>

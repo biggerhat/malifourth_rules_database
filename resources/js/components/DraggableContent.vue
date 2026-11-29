@@ -1,40 +1,48 @@
 <script setup lang="ts">
 import { defineProps, onMounted, ref, toRef } from 'vue';
-import draggable from "vuedraggable";
-import DragDropEditorContent from "@/components/DragDropEditorContent.vue";
-import { Label } from "@/components/ui/label";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { LetterTextIcon } from "lucide-vue-next";
-import DragDropTextEditor from "@/components/DragDropTextEditor.vue";
-import { ElementSheet } from "@/components/editor";
-import { useFilteredEntities } from "@/composables/useFilteredEntities";
-import { blocksToCustomTags } from "@/lib/tag-serializer";
+import draggable from 'vuedraggable';
+import DragDropEditorContent from '@/components/DragDropEditorContent.vue';
+import { Label } from '@/components/ui/label';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { LetterTextIcon } from 'lucide-vue-next';
+import DragDropTextEditor from '@/components/DragDropTextEditor.vue';
+import { ElementSheet } from '@/components/editor';
+import { useFilteredEntities } from '@/composables/useFilteredEntities';
+import { blocksToCustomTags } from '@/lib/tag-serializer';
 
 const props = defineProps({
     content: {
         type: [Object, Array, String],
-        required: true
+        required: true,
     },
     label: {
         type: String,
         required: false,
-        default() { return ''; }
+        default() {
+            return '';
+        },
     },
     indices: {
         type: [Object, Array],
         required: false,
-        default() { return {}; }
+        default() {
+            return {};
+        },
     },
     pages: {
         type: [Object, Array],
         required: false,
-        default() { return {}; }
+        default() {
+            return {};
+        },
     },
     sections: {
         type: [Object, Array],
         required: false,
-        default() { return {}; }
-    }
+        default() {
+            return {};
+        },
+    },
 });
 
 const parsedContent = ref([]);
@@ -44,17 +52,14 @@ onMounted(() => {
     parsedContent.value = mergeTextAndInline(contentCopy);
 });
 
-const emit = defineEmits([
-    'update:contentOrder',
-    'update:newContent'
-]);
+const emit = defineEmits(['update:contentOrder', 'update:newContent']);
 
 const contentChange = () => {
     emit('update:contentOrder', blocksToCustomTags(parsedContent.value));
 };
 
 const updateElementContent = (newContent) => {
-    parsedContent.value.map(block => {
+    parsedContent.value.map((block) => {
         if (block.uniqueIndex === newContent.uniqueIndex) {
             block.text = newContent.text;
         }
@@ -64,7 +69,7 @@ const updateElementContent = (newContent) => {
 };
 
 const removeElement = (uniqueIndex) => {
-    const index = parsedContent.value.findIndex(item => item.uniqueIndex === uniqueIndex);
+    const index = parsedContent.value.findIndex((item) => item.uniqueIndex === uniqueIndex);
     if (index !== -1) {
         parsedContent.value.splice(index, 1);
         const currentContent = blocksToCustomTags(parsedContent.value);
@@ -89,7 +94,7 @@ const mergeTextAndInline = (input) => {
         const key = Object.keys(item)[0];
         const value = item[key];
 
-        if (key === "text") {
+        if (key === 'text') {
             const parsedParts = parseHtmlToTypedParts(value);
 
             for (const part of parsedParts) {
@@ -212,11 +217,15 @@ const editorOpen = ref(false);
             <TooltipProvider>
                 <Tooltip>
                     <TooltipTrigger>
-                        <div class="bg-primary rounded !p-1 mx-1 border border-primary" :class="editorOpen ? 'bg-secondary border-secondary text-primary' : 'text-secondary'" @click="editorOpen = true"><LetterTextIcon class="mx-auto w-4 h-4" /></div>
+                        <div
+                            class="mx-1 rounded border border-primary bg-primary !p-1"
+                            :class="editorOpen ? 'border-secondary bg-secondary text-primary' : 'text-secondary'"
+                            @click="editorOpen = true"
+                        >
+                            <LetterTextIcon class="mx-auto h-4 w-4" />
+                        </div>
                     </TooltipTrigger>
-                    <TooltipContent>
-                        Add Text
-                    </TooltipContent>
+                    <TooltipContent> Add Text </TooltipContent>
                 </Tooltip>
             </TooltipProvider>
             <ElementSheet
@@ -234,17 +243,16 @@ const editorOpen = ref(false);
                 @update:section-filter-text="sectionFilterText = $event"
                 @insert-index="insertPageIndex"
                 @insert-section="insertPageSection"
-                @cancel="elementSheetOpen = false; clearValues()"
+                @cancel="
+                    elementSheetOpen = false;
+                    clearValues();
+                "
             />
         </div>
     </div>
     <div>
-        <draggable
-            @change="contentChange"
-            v-model="parsedContent"
-            item-key="slug"
-        >
-            <template #item="{element}">
+        <draggable @change="contentChange" v-model="parsedContent" item-key="slug">
+            <template #item="{ element }">
                 <DragDropEditorContent
                     @update:element-content="updateElementContent"
                     @delete:element="removeElement"

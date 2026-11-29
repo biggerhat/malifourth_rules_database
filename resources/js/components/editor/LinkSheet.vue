@@ -32,7 +32,7 @@ const emit = defineEmits<{
     'insert-section-link': [];
     'insert-page-link': [];
     'insert-external-link': [];
-    'cancel': [];
+    cancel: [];
 }>();
 </script>
 
@@ -42,13 +42,11 @@ const emit = defineEmits<{
             <TooltipProvider>
                 <Tooltip>
                     <TooltipTrigger>
-                        <div class="bg-primary rounded !p-1 mx-1 border border-primary text-secondary" @click="emit('open-sheet')">
-                            <Link2 class="mx-auto w-4 h-4" />
+                        <div class="mx-1 rounded border border-primary bg-primary !p-1 text-secondary" @click="emit('open-sheet')">
+                            <Link2 class="mx-auto h-4 w-4" />
                         </div>
                     </TooltipTrigger>
-                    <TooltipContent>
-                        Add Link
-                    </TooltipContent>
+                    <TooltipContent> Add Link </TooltipContent>
                 </Tooltip>
             </TooltipProvider>
         </SheetTrigger>
@@ -63,79 +61,132 @@ const emit = defineEmits<{
                             <TabsTrigger value="external">External</TabsTrigger>
                         </TabsList>
                         <TabsContent value="section">
-                            <div class="flex flex-col w-full mt-4 space-y-1.5">
+                            <div class="mt-4 flex w-full flex-col space-y-1.5">
                                 <Label for="label">Label</Label>
-                                <Input id="label" type="text" autofocus :model-value="props.linkText" @update:model-value="emit('update:linkText', $event)" placeholder="Add Label" />
+                                <Input
+                                    id="label"
+                                    type="text"
+                                    autofocus
+                                    :model-value="props.linkText"
+                                    @update:model-value="emit('update:linkText', $event)"
+                                    placeholder="Add Label"
+                                />
                             </div>
-                            <div class="flex flex-col w-full mt-4 space-y-1.5">
+                            <div class="mt-4 flex w-full flex-col space-y-1.5">
                                 <Label>Selected Section</Label>
-                                <div class="w-full p-2 border border-secondary my-1 flex justify-between hover:bg-secondary" v-if="props.selectedSection">
-                                    <div @click="emit('update:linkText', props.selectedSection.title)" class="my-auto">{{ props.selectedSection.display_name }}</div>
+                                <div
+                                    class="my-1 flex w-full justify-between border border-secondary p-2 hover:bg-secondary"
+                                    v-if="props.selectedSection"
+                                >
+                                    <div @click="emit('update:linkText', props.selectedSection.title)" class="my-auto">
+                                        {{ props.selectedSection.display_name }}
+                                    </div>
                                     <SquareMinus class="my-auto" @click="emit('update:selectedSection', null)" />
                                 </div>
-                                <div v-else class="w-full p-2 my-1 text-muted-foreground">
-                                    None
-                                </div>
+                                <div v-else class="my-1 w-full p-2 text-muted-foreground">None</div>
                             </div>
-                            <div class="flex w-full mt-4 space-y-1.5 justify-end gap-1">
+                            <div class="mt-4 flex w-full justify-end gap-1 space-y-1.5">
                                 <Button :disabled="!props.selectedSection" @click="emit('insert-section-link')">Add Link</Button>
                                 <Button variant="outline" @click="emit('cancel')">Cancel</Button>
                             </div>
 
-                            <div class="flex flex-col w-full mt-12 space-y-1.5">
+                            <div class="mt-12 flex w-full flex-col space-y-1.5">
                                 <hr class="border-primary" />
                                 <Label for="sectionFilter">Select A Section</Label>
-                                <Input id="sectionFilter" type="text" :model-value="props.sectionFilterText" @update:model-value="emit('update:sectionFilterText', $event)" placeholder="Search..." />
+                                <Input
+                                    id="sectionFilter"
+                                    type="text"
+                                    :model-value="props.sectionFilterText"
+                                    @update:model-value="emit('update:sectionFilterText', $event)"
+                                    placeholder="Search..."
+                                />
                             </div>
                             <div class="max-h-100 overflow-y-auto">
-                                <div v-for="section in props.filteredSections" :key="section.id" class="w-full p-2 border border-secondary my-1 flex justify-between hover:bg-secondary">
+                                <div
+                                    v-for="section in props.filteredSections"
+                                    :key="section.id"
+                                    class="my-1 flex w-full justify-between border border-secondary p-2 hover:bg-secondary"
+                                >
                                     <div @click="emit('update:linkText', section.title)" class="my-auto">{{ section.display_name }}</div>
                                     <SquarePlus class="my-auto" @click="emit('update:selectedSection', section)" />
                                 </div>
                             </div>
                         </TabsContent>
                         <TabsContent value="page">
-                            <div class="flex flex-col w-full mt-4 space-y-1.5">
+                            <div class="mt-4 flex w-full flex-col space-y-1.5">
                                 <Label for="label">Label</Label>
-                                <Input id="label" type="text" autofocus :model-value="props.linkText" @update:model-value="emit('update:linkText', $event)" placeholder="Add Label" />
+                                <Input
+                                    id="label"
+                                    type="text"
+                                    autofocus
+                                    :model-value="props.linkText"
+                                    @update:model-value="emit('update:linkText', $event)"
+                                    placeholder="Add Label"
+                                />
                             </div>
-                            <div class="flex flex-col w-full mt-4 space-y-1.5">
+                            <div class="mt-4 flex w-full flex-col space-y-1.5">
                                 <Label>Selected Page</Label>
-                                <div class="w-full p-2 border border-secondary my-1 flex justify-between hover:bg-secondary" v-if="props.selectedPage">
-                                    <div @click="emit('update:linkText', props.selectedPage.title)" class="my-auto">{{ props.selectedPage.display_name }}</div>
+                                <div
+                                    class="my-1 flex w-full justify-between border border-secondary p-2 hover:bg-secondary"
+                                    v-if="props.selectedPage"
+                                >
+                                    <div @click="emit('update:linkText', props.selectedPage.title)" class="my-auto">
+                                        {{ props.selectedPage.display_name }}
+                                    </div>
                                     <SquareMinus class="my-auto" @click="emit('update:selectedPage', null)" />
                                 </div>
-                                <div v-else class="w-full p-2 my-1 text-muted-foreground">
-                                    None
-                                </div>
+                                <div v-else class="my-1 w-full p-2 text-muted-foreground">None</div>
                             </div>
-                            <div class="flex w-full mt-4 space-y-1.5 justify-end gap-1">
+                            <div class="mt-4 flex w-full justify-end gap-1 space-y-1.5">
                                 <Button :disabled="!props.selectedPage" @click="emit('insert-page-link')">Add Link</Button>
                                 <Button variant="outline" @click="emit('cancel')">Cancel</Button>
                             </div>
 
-                            <div class="flex flex-col w-full mt-12 space-y-1.5">
+                            <div class="mt-12 flex w-full flex-col space-y-1.5">
                                 <hr class="border-primary" />
                                 <Label for="pageFilter">Select A Page</Label>
-                                <Input id="pageFilter" type="text" :model-value="props.pageFilterText" @update:model-value="emit('update:pageFilterText', $event)" placeholder="Search..." />
+                                <Input
+                                    id="pageFilter"
+                                    type="text"
+                                    :model-value="props.pageFilterText"
+                                    @update:model-value="emit('update:pageFilterText', $event)"
+                                    placeholder="Search..."
+                                />
                             </div>
                             <div class="max-h-100 overflow-y-auto">
-                                <div v-for="page in props.filteredPages" :key="page.id" class="w-full p-2 border border-secondary my-1 flex justify-between hover:bg-secondary">
+                                <div
+                                    v-for="page in props.filteredPages"
+                                    :key="page.id"
+                                    class="my-1 flex w-full justify-between border border-secondary p-2 hover:bg-secondary"
+                                >
                                     <div @click="emit('update:linkText', page.title)" class="my-auto">{{ page.display_name }}</div>
                                     <SquarePlus class="my-auto" @click="emit('update:selectedPage', page)" />
                                 </div>
                             </div>
                         </TabsContent>
                         <TabsContent value="external">
-                            <div class="flex flex-col w-full mt-4 space-y-1.5">
+                            <div class="mt-4 flex w-full flex-col space-y-1.5">
                                 <Label for="label">Label</Label>
-                                <Input id="label" type="text" autofocus :model-value="props.linkText" @update:model-value="emit('update:linkText', $event)" placeholder="Add Label" />
+                                <Input
+                                    id="label"
+                                    type="text"
+                                    autofocus
+                                    :model-value="props.linkText"
+                                    @update:model-value="emit('update:linkText', $event)"
+                                    placeholder="Add Label"
+                                />
                             </div>
-                            <div class="flex flex-col w-full mt-4 space-y-1.5">
+                            <div class="mt-4 flex w-full flex-col space-y-1.5">
                                 <Label for="url">URL</Label>
-                                <Input id="url" type="text" :model-value="props.linkUrl" @update:model-value="emit('update:linkUrl', $event)" placeholder="Add URL" />
+                                <Input
+                                    id="url"
+                                    type="text"
+                                    :model-value="props.linkUrl"
+                                    @update:model-value="emit('update:linkUrl', $event)"
+                                    placeholder="Add URL"
+                                />
                             </div>
-                            <div class="flex w-full mt-4 space-y-1.5 justify-end gap-1">
+                            <div class="mt-4 flex w-full justify-end gap-1 space-y-1.5">
                                 <Button :disabled="!props.linkUrl || !props.linkText" @click="emit('insert-external-link')">Add Link</Button>
                                 <Button variant="outline" @click="emit('cancel')">Cancel</Button>
                             </div>

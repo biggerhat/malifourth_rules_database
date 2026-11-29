@@ -1,46 +1,45 @@
 <script setup lang="ts">
-import { defineProps } from "vue";
-import CrossReferencePreview from "@/components/CrossReferencePreview.vue";
+import { defineProps } from 'vue';
+import CrossReferencePreview from '@/components/CrossReferencePreview.vue';
 
 const props = defineProps({
     slug: String,
     text: {
-        type: [Object,Array,String],
+        type: [Object, Array, String],
         required: false,
         default() {
             return '';
-        }
+        },
     },
     title: {
         type: String,
         required: false,
         default() {
             return '';
-        }
+        },
     },
     content: {
         type: [Array, Object, String],
         required: false,
         default() {
             return null;
-        }
+        },
     },
     left_column: {
         type: [Array, Object, String],
         required: false,
         default() {
             return null;
-        }
+        },
     },
     right_column: {
         type: [Array, Object, String],
         required: false,
         default() {
             return null;
-        }
-    }
+        },
+    },
 });
-
 </script>
 
 <template>

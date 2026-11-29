@@ -1,27 +1,13 @@
 <script setup lang="ts">
-import draggable from "vuedraggable";
-import {onMounted, ref} from "vue";
+import draggable from 'vuedraggable';
+import { onMounted, ref } from 'vue';
 import { router } from '@inertiajs/vue3';
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardFooter,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
-import Button from "@/components/ui/button/Button.vue";
-import axios from "axios";
-import {
-    Drawer,
-    DrawerClose,
-    DrawerContent,
-    DrawerDescription,
-    DrawerFooter,
-    DrawerTrigger
-} from "@/components/ui/drawer";
-import {Eye} from "lucide-vue-next";
-import PageContent from "@/components/PageContent.vue";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import Button from '@/components/ui/button/Button.vue';
+import axios from 'axios';
+import { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerFooter, DrawerTrigger } from '@/components/ui/drawer';
+import { Eye } from 'lucide-vue-next';
+import PageContent from '@/components/PageContent.vue';
 
 const props = defineProps({
     pages: {
@@ -29,16 +15,16 @@ const props = defineProps({
         required: false,
         default() {
             return {};
-        }
-    }
-})
+        },
+    },
+});
 
 const pageList = ref([]);
 
 const resetList = () => {
     pageList.value = JSON.parse(JSON.stringify(props.pages));
     resetPageNumbers();
-}
+};
 
 const resetPageNumbers = () => {
     let i = 1;
@@ -46,7 +32,7 @@ const resetPageNumbers = () => {
         page.page_number = i;
         i++;
     });
-}
+};
 
 onMounted(() => {
     resetList();
@@ -62,11 +48,11 @@ const fetchViewData = (slug) => {
     axios.get(route('admin.pages.view', slug)).then((response) => {
         viewData.value = response.data;
     });
-}
+};
 
 const saveOrder = () => {
     router.post(route('admin.pages.order.update'), pageList.value);
-}
+};
 </script>
 
 <template>
@@ -81,14 +67,10 @@ const saveOrder = () => {
             </CardDescription>
         </CardHeader>
         <CardContent>
-            <draggable
-                v-model="pageList"
-                item-key="page_number"
-                @change="resetPageNumbers()"
-            >
-                <template #item="{element}">
-                    <div class="border border-primary hover:bg-secondary mx-2 my-1 flex justify-between p-2">
-                        <div class="my-auto">{{element.page_number}}. {{ element.title }}</div>
+            <draggable v-model="pageList" item-key="page_number" @change="resetPageNumbers()">
+                <template #item="{ element }">
+                    <div class="mx-2 my-1 flex justify-between border border-primary p-2 hover:bg-secondary">
+                        <div class="my-auto">{{ element.page_number }}. {{ element.title }}</div>
                         <div class="my-auto">
                             <Drawer>
                                 <DrawerTrigger as-child>
@@ -97,19 +79,13 @@ const saveOrder = () => {
                                     </Button>
                                 </DrawerTrigger>
                                 <DrawerContent>
-                                    <div class="mx-auto w-full mt-2 container overflow-y-auto">
+                                    <div class="container mx-auto mt-2 w-full overflow-y-auto">
                                         <DrawerDescription>
-                                            <component
-                                                v-if="viewData"
-                                                :is="PageContent"
-                                                v-bind="viewData"
-                                            />
+                                            <component v-if="viewData" :is="PageContent" v-bind="viewData" />
                                         </DrawerDescription>
                                         <DrawerFooter>
                                             <DrawerClose as-child>
-                                                <Button type="button" class="mx-auto w-25" variant="destructive">
-                                                    Close
-                                                </Button>
+                                                <Button type="button" class="mx-auto w-25" variant="destructive"> Close </Button>
                                             </DrawerClose>
                                         </DrawerFooter>
                                     </div>
@@ -121,16 +97,10 @@ const saveOrder = () => {
             </draggable>
         </CardContent>
         <CardFooter>
-            <div class="flex ml-auto my-auto">
-                <Button class="bg-destructive my-auto" @click="resetList()">
-                    Reset List
-                </Button>
-                <Button class="my-auto ml-2" @click="saveOrder()">
-                    Save Order
-                </Button>
-                <Button @click="back()" class="bg-destructive my-auto ml-2">
-                    Cancel
-                </Button>
+            <div class="my-auto ml-auto flex">
+                <Button class="my-auto bg-destructive" @click="resetList()"> Reset List </Button>
+                <Button class="my-auto ml-2" @click="saveOrder()"> Save Order </Button>
+                <Button @click="back()" class="my-auto ml-2 bg-destructive"> Cancel </Button>
             </div>
         </CardFooter>
     </Card>

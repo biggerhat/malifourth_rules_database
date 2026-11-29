@@ -1,19 +1,13 @@
-<script setup lang='ts'>
+<script setup lang="ts">
 import { onMounted } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import { Button } from '@/components/ui/button';
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import InputError from "@/components/InputError.vue";
-import {LoaderCircle} from "lucide-vue-next";
-import { Checkbox } from "@/components/ui/checkbox";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import InputError from '@/components/InputError.vue';
+import { LoaderCircle } from 'lucide-vue-next';
+import { Checkbox } from '@/components/ui/checkbox';
 
 const props = defineProps({
     role: {
@@ -21,22 +15,22 @@ const props = defineProps({
         required: false,
         default() {
             return null;
-        }
+        },
     },
     checked_permissions: {
         type: [Object, Array],
         required: false,
         default() {
             return [];
-        }
+        },
     },
     permissions: {
         type: [Object, Array],
         required: false,
         default() {
             return {};
-        }
-    }
+        },
+    },
 });
 
 const form = useForm({
@@ -45,7 +39,7 @@ const form = useForm({
 });
 
 const togglePermission = (permission) => {
-    for(let i = 0; i < form.permissions.length; i++) {
+    for (let i = 0; i < form.permissions.length; i++) {
         if (form.permissions[i] === permission) {
             form.permissions.splice(i, 1);
             return;
@@ -66,12 +60,11 @@ onMounted(() => {
 
 const submit = () => {
     if (props.role) {
-        form.post(route('admin.roles.update', {role: props.role.id}));
+        form.post(route('admin.roles.update', { role: props.role.id }));
     } else {
         form.post(route('admin.roles.store', {}));
     }
-}
-
+};
 </script>
 
 <template>
@@ -84,24 +77,27 @@ const submit = () => {
         </CardHeader>
         <CardContent>
             <form @submit.prevent="submit">
-                <div class="grid items-center w-full gap-4">
+                <div class="grid w-full items-center gap-4">
                     <div class="flex flex-col space-y-1.5">
                         <Label for="name">Role</Label>
                         <Input id="name" type="text" required autofocus :tabindex="1" autocomplete="name" v-model="form.name" placeholder="Role" />
                         <InputError :message="form.errors.name" />
                     </div>
-                    <div class="grid md:grid-cols-4 w-full">
+                    <div class="grid w-full md:grid-cols-4">
                         <div v-for="(permissions, key) in props.permissions" :key="key" class="mb-4">
                             {{ key }}
                             <hr />
-                            <div v-for="permission in permissions" :key="permission.value" class="flex items-center space-x-2 space-y-2 py-2">
+                            <div v-for="permission in permissions" :key="permission.value" class="flex items-center space-y-2 space-x-2 py-2">
                                 <Checkbox
                                     :id="permission.value"
-                                    class="inline-block my-auto"
+                                    class="my-auto inline-block"
                                     :default-value="props.checked_permissions.includes(permission.value)"
                                     @update:modelValue="togglePermission(permission.value)"
                                 />
-                                <label class="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 my-auto" :for="permission.value">
+                                <label
+                                    class="my-auto text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                                    :for="permission.value"
+                                >
                                     {{ permission.name }}
                                 </label>
                             </div>

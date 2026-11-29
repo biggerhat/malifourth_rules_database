@@ -18,14 +18,15 @@ withDefaults(defineProps<Props>(), {
         <slot />
     </AppLayout>
     <footer class="border-t border-dashed py-4 print:hidden">
-        <div class="max-w-4xl mx-auto px-4 flex flex-col items-center gap-2 text-xs text-muted-foreground text-center">
+        <div class="mx-auto flex max-w-4xl flex-col items-center gap-2 px-4 text-center text-xs text-muted-foreground">
             <nav class="flex items-center gap-x-4">
-                <Link :href="route('changelog.index')" class="hover:underline hover:text-foreground">Changelog</Link>
-                <Link :href="route('transparency.index')" class="hover:underline hover:text-foreground">Transparency</Link>
+                <Link :href="route('changelog.index')" class="hover:text-foreground hover:underline">Changelog</Link>
+                <Link :href="route('transparency.index')" class="hover:text-foreground hover:underline">Transparency</Link>
             </nav>
             <div>
-                Materials used are copyrighted works of <a href="https://www.wyrd-games.net/" target="_wyrd" class="hover:underline" title="Wyrd Miniatures">Wyrd Miniatures, LLC</a>, in the United
-                States of America and elsewhere. All rights reserved, Wyrd Miniatures, LLC.
+                Materials used are copyrighted works of
+                <a href="https://www.wyrd-games.net/" target="_wyrd" class="hover:underline" title="Wyrd Miniatures">Wyrd Miniatures, LLC</a>, in the
+                United States of America and elsewhere. All rights reserved, Wyrd Miniatures, LLC.
             </div>
         </div>
     </footer>

@@ -1,61 +1,61 @@
 <script setup lang="ts">
-import ParsedContent from "@/components/ParsedContent.vue";
-import {Button} from "@/components/ui/button";
+import ParsedContent from '@/components/ParsedContent.vue';
+import { Button } from '@/components/ui/button';
 import {
     Drawer,
     DrawerClose,
     DrawerContent,
     DrawerDescription,
     DrawerFooter,
-    DrawerHeader, DrawerTitle,
-    DrawerTrigger
-} from "@/components/ui/drawer";
+    DrawerHeader,
+    DrawerTitle,
+    DrawerTrigger,
+} from '@/components/ui/drawer';
 
-const props =defineProps({
+const props = defineProps({
     title: {
         type: String,
         required: false,
         default() {
             return '';
-        }
+        },
     },
     type: {
         type: String,
         required: false,
         default() {
             return 'text';
-        }
+        },
     },
     content: {
         type: [Object, Array, String],
         required: false,
         default() {
             return '';
-        }
+        },
     },
     image: {
         type: String,
         required: false,
         default() {
             return null;
-        }
+        },
     },
     published_at: {
         type: String,
         required: false,
         default() {
             return '';
-        }
+        },
     },
     published_by: {
         type: String,
         required: false,
         default() {
             return '';
-        }
-    }
+        },
+    },
 });
-
 </script>
 
 <template>
@@ -64,7 +64,7 @@ const props =defineProps({
             <DrawerTrigger>
                 <img :src="props.image" :alt="props.title" class="mx-auto" v-if="props.type === 'image'" />
             </DrawerTrigger>
-            <DrawerContent class="max-w-lg mx-auto">
+            <DrawerContent class="mx-auto max-w-lg">
                 <DrawerHeader>
                     <DrawerTitle><span v-html="props.title"></span></DrawerTitle>
                     <DrawerDescription>
@@ -73,9 +73,7 @@ const props =defineProps({
                 </DrawerHeader>
                 <DrawerFooter class="container grid">
                     <DrawerClose>
-                        <Button variant="destructive" class="w-full mx-auto">
-                            Close
-                        </Button>
+                        <Button variant="destructive" class="mx-auto w-full"> Close </Button>
                     </DrawerClose>
                 </DrawerFooter>
             </DrawerContent>

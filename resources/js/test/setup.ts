@@ -1,6 +1,6 @@
 import { config } from '@vue/test-utils';
-import { h } from 'vue';
 import { vi } from 'vitest';
+import { h } from 'vue';
 
 // The real app registers Inertia's <Link>/<Head> as globals in app.ts (not per-component
 // imports), and Ziggy's route() helper as a bare global function via the @routes Blade
@@ -16,4 +16,7 @@ config.global.stubs = {
     Head: true,
 };
 
-vi.stubGlobal('route', vi.fn((name: string) => `/mock/${name}`));
+vi.stubGlobal(
+    'route',
+    vi.fn((name: string) => `/mock/${name}`),
+);

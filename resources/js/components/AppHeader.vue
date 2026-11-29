@@ -11,17 +11,9 @@ import { getInitials } from '@/composables/useInitials';
 import type { BreadcrumbItem, NavItem } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
 import { ChevronDown, Menu, Search } from 'lucide-vue-next';
-import {computed, onMounted, onUnmounted, ref} from 'vue';
-import { router } from "@inertiajs/vue3";
-import {
-    CommandDialog,
-    CommandEmpty,
-    CommandGroup,
-    CommandInput,
-    CommandItem,
-    CommandList,
-    CommandSeparator,
-} from '@/components/ui/command'
+import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { router } from '@inertiajs/vue3';
+import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator } from '@/components/ui/command';
 import axios from 'axios';
 
 interface Props {
@@ -46,7 +38,8 @@ const isMac = typeof navigator !== 'undefined' && /Mac|iPod|iPhone|iPad/.test(na
 function toggleDialog() {
     if (!Object.keys(commandSearch.value).length) {
         commandLoading.value = true;
-        axios.get(route('command'))
+        axios
+            .get(route('command'))
             .then(function (response) {
                 commandSearch.value = response.data;
             })
@@ -77,9 +70,7 @@ const auth = computed(() => page.props.auth);
 
 const isCurrentRoute = computed(() => (url: string) => route().current(url));
 
-const activeItemStyles = computed(
-    () => (url: string) => (isCurrentRoute.value(url) ? 'text-primary bg-accent' : ''),
-);
+const activeItemStyles = computed(() => (url: string) => (isCurrentRoute.value(url) ? 'text-primary bg-accent' : ''));
 
 const staticNavItems: NavItem[] = [
     {
@@ -87,22 +78,26 @@ const staticNavItems: NavItem[] = [
         href: route('rules.index'),
         route: 'rules.index',
         external: false,
-    },{
+    },
+    {
         title: 'Gaining Grounds',
         href: route('rules.gaining-grounds.index'),
         route: 'rules.gaining-grounds.index',
         external: false,
-    },{
+    },
+    {
         title: 'FAQ',
         href: route('rules.faq.index'),
         route: 'rules.faq.index',
         external: false,
-    },{
+    },
+    {
         title: 'Glossary',
         href: route('rules.glossary'),
         route: 'rules.glossary',
         external: false,
-    },{
+    },
+    {
         title: 'Errata',
         href: route('errata.index'),
         route: 'errata.index',
@@ -116,9 +111,7 @@ const quickReferenceItems = computed(() => {
     return items.filter((item) => item.href);
 });
 
-const mainNavItems = computed<NavItem[]>(() => [
-    ...staticNavItems,
-]);
+const mainNavItems = computed<NavItem[]>(() => [...staticNavItems]);
 
 const rightNavItems: NavItem[] = [];
 </script>
@@ -162,7 +155,7 @@ const rightNavItems: NavItem[] = [];
                                         </a>
                                     </div>
                                     <div v-if="quickReferenceItems.length" class="pt-2">
-                                        <p class="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Quick Reference</p>
+                                        <p class="px-3 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">Quick Reference</p>
                                         <Link
                                             v-for="item in quickReferenceItems"
                                             :key="item.href!"
@@ -245,19 +238,19 @@ const rightNavItems: NavItem[] = [];
                         <button
                             type="button"
                             aria-label="Search the compendium"
-                            class="group flex h-9 items-center gap-2 rounded-md border border-border bg-muted/50 px-2.5 text-sm text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground cursor-pointer"
+                            class="group flex h-9 cursor-pointer items-center gap-2 rounded-md border border-border bg-muted/50 px-2.5 text-sm text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground"
                             @click="toggleDialog"
                         >
                             <Search class="size-4 opacity-80 group-hover:opacity-100" />
                             <span class="hidden sm:inline">Search</span>
-                            <kbd class="hidden lg:inline-flex items-center rounded border border-border bg-background px-1.5 font-mono text-[10px] text-muted-foreground">
+                            <kbd
+                                class="hidden items-center rounded border border-border bg-background px-1.5 font-mono text-[10px] text-muted-foreground lg:inline-flex"
+                            >
                                 {{ isMac ? '⌘K' : 'Ctrl K' }}
                             </kbd>
                         </button>
 
-                        <div class="hidden space-x-1 lg:flex">
-
-                        </div>
+                        <div class="hidden space-x-1 lg:flex"></div>
                     </div>
 
                     <DropdownMenu v-if="auth.user">
@@ -303,13 +296,23 @@ const rightNavItems: NavItem[] = [];
                 </CommandGroup>
                 <CommandSeparator />
                 <CommandGroup heading="Sections">
-                    <CommandItem v-for="section in commandSearch.sections" v-bind:key="section.slug" @select="commandRoute(section.route)" :value="section.slug">
+                    <CommandItem
+                        v-for="section in commandSearch.sections"
+                        v-bind:key="section.slug"
+                        @select="commandRoute(section.route)"
+                        :value="section.slug"
+                    >
                         <span v-html="section.title"></span>
                     </CommandItem>
                 </CommandGroup>
                 <CommandSeparator />
                 <CommandGroup heading="Indices">
-                    <CommandItem v-for="index in commandSearch.indices" v-bind:key="index.slug" @select="commandRoute(index.route)" :value="index.slug">
+                    <CommandItem
+                        v-for="index in commandSearch.indices"
+                        v-bind:key="index.slug"
+                        @select="commandRoute(index.route)"
+                        :value="index.slug"
+                    >
                         <span v-html="index.title"></span>
                     </CommandItem>
                 </CommandGroup>
@@ -321,25 +324,45 @@ const rightNavItems: NavItem[] = [];
                 </CommandGroup>
                 <CommandSeparator />
                 <CommandGroup heading="Gaining Grounds">
-                    <CommandItem v-for="season in commandSearch.seasons" v-bind:key="season.slug" @select="commandRoute(season.route)" :value="season.slug">
+                    <CommandItem
+                        v-for="season in commandSearch.seasons"
+                        v-bind:key="season.slug"
+                        @select="commandRoute(season.route)"
+                        :value="season.slug"
+                    >
                         <span>{{ season.title }}</span>
                     </CommandItem>
                 </CommandGroup>
                 <CommandSeparator />
                 <CommandGroup heading="Strategies">
-                    <CommandItem v-for="strategy in commandSearch.strategies" v-bind:key="strategy.slug" @select="commandRoute(strategy.route)" :value="strategy.slug">
+                    <CommandItem
+                        v-for="strategy in commandSearch.strategies"
+                        v-bind:key="strategy.slug"
+                        @select="commandRoute(strategy.route)"
+                        :value="strategy.slug"
+                    >
                         <span>{{ strategy.title }}</span>
                     </CommandItem>
                 </CommandGroup>
                 <CommandSeparator />
                 <CommandGroup heading="Schemes">
-                    <CommandItem v-for="scheme in commandSearch.schemes" v-bind:key="scheme.slug" @select="commandRoute(scheme.route)" :value="scheme.slug">
+                    <CommandItem
+                        v-for="scheme in commandSearch.schemes"
+                        v-bind:key="scheme.slug"
+                        @select="commandRoute(scheme.route)"
+                        :value="scheme.slug"
+                    >
                         <span>{{ scheme.title }}</span>
                     </CommandItem>
                 </CommandGroup>
                 <CommandSeparator />
                 <CommandGroup heading="Errata">
-                    <CommandItem v-for="errata in commandSearch.errata" v-bind:key="errata.slug" @select="commandRoute(errata.route)" :value="errata.slug">
+                    <CommandItem
+                        v-for="errata in commandSearch.errata"
+                        v-bind:key="errata.slug"
+                        @select="commandRoute(errata.route)"
+                        :value="errata.slug"
+                    >
                         <span>{{ errata.title }}</span>
                     </CommandItem>
                 </CommandGroup>

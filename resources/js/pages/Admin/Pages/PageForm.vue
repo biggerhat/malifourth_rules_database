@@ -1,35 +1,30 @@
-<script setup lang='ts'>
+<script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import { useUnsavedChangesWarning } from '@/composables/useUnsavedChangesWarning';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import InputError from '@/components/InputError.vue';
+import { CircleX } from 'lucide-vue-next';
+import { Textarea } from '@/components/ui/textarea';
+import { hasPermission } from '@/composables/hasPermission';
 import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardFooter,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
-import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select";
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import InputError from "@/components/InputError.vue";
-import {CircleX} from "lucide-vue-next";
-import { Textarea } from '@/components/ui/textarea'
-import {hasPermission} from "@/composables/hasPermission";
-import {
-    Drawer, DrawerClose, DrawerContent,
+    Drawer,
+    DrawerClose,
+    DrawerContent,
     DrawerDescription,
     DrawerFooter,
     DrawerHeader,
     DrawerTitle,
-    DrawerTrigger
-} from "@/components/ui/drawer";
-import {Switch} from "@/components/ui/switch";
-import DraggableContent from "@/components/DraggableContent.vue";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
-import axios from "axios";
+    DrawerTrigger,
+} from '@/components/ui/drawer';
+import { Switch } from '@/components/ui/switch';
+import DraggableContent from '@/components/DraggableContent.vue';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import axios from 'axios';
 
 const props = defineProps({
     page: {
@@ -37,36 +32,36 @@ const props = defineProps({
         required: false,
         default() {
             return null;
-        }
+        },
     },
     batches: {
         type: [Object, Array],
         required: false,
         default() {
             return {};
-        }
+        },
     },
     indices: {
         type: [Object, Array],
         required: false,
         default() {
             return {};
-        }
+        },
     },
     pages: {
         type: [Object, Array],
         required: false,
         default() {
             return {};
-        }
+        },
     },
     sections: {
         type: [Object, Array],
         required: false,
         default() {
             return {};
-        }
-    }
+        },
+    },
 });
 
 const form = useForm({
@@ -89,8 +84,8 @@ onMounted(() => {
     form.content = props.page?.content ?? '';
     form.book_page_numbers = props.page?.book_page_numbers ?? null;
     form.internal_notes = props.page?.internal_notes ?? '';
-    form.change_notes = props.page?.published_at ? '' : props.page?.approval?.change_notes ?? '';
-    form.batch_id = props.page?.published_at ? null : props.page?.batch_id ?? null;
+    form.change_notes = props.page?.published_at ? '' : (props.page?.approval?.change_notes ?? '');
+    form.batch_id = props.page?.published_at ? null : (props.page?.batch_id ?? null);
 });
 
 const { markSubmitting } = useUnsavedChangesWarning(form);
@@ -98,7 +93,7 @@ const { markSubmitting } = useUnsavedChangesWarning(form);
 const submitPage = () => {
     markSubmitting();
     if (props.page) {
-        form.post(route('admin.pages.update', {page: props.page.slug}));
+        form.post(route('admin.pages.update', { page: props.page.slug }));
     } else {
         form.post(route('admin.pages.store'));
     }
@@ -124,7 +119,7 @@ const contentUpdate = (newOrder) => {
 const contentNewContent = (content) => {
     form.content = content;
     fetchViewData();
-}
+};
 
 const changeNotesUpdate = (newOrder) => {
     form.change_notes = newOrder;
@@ -133,7 +128,7 @@ const changeNotesUpdate = (newOrder) => {
 const changeNotesNewContent = (content) => {
     form.change_notes = content;
     fetchViewData();
-}
+};
 </script>
 
 <template>
@@ -144,8 +139,10 @@ const changeNotesNewContent = (content) => {
             <CardTitle>Page Form</CardTitle>
             <CardDescription>
                 Create and Edit Page Information
-                <span class="text-destructive" v-if="!props.page"><br />Make sure you want an entirely NEW Page. <br />
-                    If you just want to update or change an existing Page, you need to edit it.</span>
+                <span class="text-destructive" v-if="!props.page"
+                    ><br />Make sure you want an entirely NEW Page. <br />
+                    If you just want to update or change an existing Page, you need to edit it.</span
+                >
             </CardDescription>
         </CardHeader>
         <CardContent>
@@ -157,16 +154,25 @@ const changeNotesNewContent = (content) => {
                         <TabsTrigger value="notes">Notes</TabsTrigger>
                     </TabsList>
                     <TabsContent value="details" force-mount class="data-[state=inactive]:hidden">
-                        <div class="grid items-center w-full gap-4 pt-4">
+                        <div class="grid w-full items-center gap-4 pt-4">
                             <div class="flex flex-col space-y-1.5">
                                 <Label for="title">Page</Label>
-                                <Input id="title" type="text" required autofocus :tabindex="1" autocomplete="title" v-model="form.title" placeholder="Page Title" />
+                                <Input
+                                    id="title"
+                                    type="text"
+                                    required
+                                    autofocus
+                                    :tabindex="1"
+                                    autocomplete="title"
+                                    v-model="form.title"
+                                    placeholder="Page Title"
+                                />
                                 <InputError :message="form.errors.title" />
                             </div>
                         </div>
                     </TabsContent>
                     <TabsContent value="content" force-mount class="data-[state=inactive]:hidden">
-                        <div class="grid items-center w-full gap-4 pt-4">
+                        <div class="grid w-full items-center gap-4 pt-4">
                             <div class="flex flex-col space-y-1.5">
                                 <DraggableContent
                                     v-if="viewData"
@@ -184,8 +190,11 @@ const changeNotesNewContent = (content) => {
                         </div>
                     </TabsContent>
                     <TabsContent value="notes" force-mount class="data-[state=inactive]:hidden">
-                        <div class="grid items-center w-full gap-4 pt-4">
-                            <div class="flex flex-col space-y-1.5" v-if="(props.page && props.page?.published_at) || props.page?.approval?.change_notes">
+                        <div class="grid w-full items-center gap-4 pt-4">
+                            <div
+                                class="flex flex-col space-y-1.5"
+                                v-if="(props.page && props.page?.published_at) || props.page?.approval?.change_notes"
+                            >
                                 <DraggableContent
                                     v-if="viewData"
                                     @update:content-order="changeNotesUpdate"
@@ -210,17 +219,17 @@ const changeNotesNewContent = (content) => {
             </form>
         </CardContent>
         <CardFooter>
-            <div class="flex ml-auto my-auto">
+            <div class="my-auto ml-auto flex">
                 <Drawer>
                     <DrawerTrigger>
                         <Button>{{ props.page ? 'Update' : 'Create' }} Page</Button>
                     </DrawerTrigger>
-                    <DrawerContent class="max-w-lg mx-auto">
+                    <DrawerContent class="mx-auto max-w-lg">
                         <DrawerHeader>
                             <DrawerTitle>{{ props.page ? 'Update' : 'Create' }} Page</DrawerTitle>
                             <DrawerDescription>
-                                <div class="mx-auto max-w-lg mt-2 container overflow-y-auto">
-                                    <div class="flex mb-4">
+                                <div class="container mx-auto mt-2 max-w-lg overflow-y-auto">
+                                    <div class="mb-4 flex">
                                         <Select id="type" v-model="form.batch_id">
                                             <SelectTrigger class="w-full">
                                                 <SelectValue placeholder="Select Batch" />
@@ -231,13 +240,13 @@ const changeNotesNewContent = (content) => {
                                                 </SelectItem>
                                             </SelectContent>
                                         </Select>
-                                        <CircleX class="text-destructive my-auto ml-2" v-if="form.batch_id" @click="form.batch_id = null" />
+                                        <CircleX class="my-auto ml-2 text-destructive" v-if="form.batch_id" @click="form.batch_id = null" />
                                     </div>
-                                    <div class="flex items-center mb-4 space-x-2" v-if="hasPermission('approve_page')">
+                                    <div class="mb-4 flex items-center space-x-2" v-if="hasPermission('approve_page')">
                                         <Switch id="approve-directly" v-model="form.approve_directly" />
                                         <Label for="approve-directly">Approve Directly</Label>
                                     </div>
-                                    <div class="flex items-center mb-4 space-x-2" v-if="hasPermission('publish_page')">
+                                    <div class="mb-4 flex items-center space-x-2" v-if="hasPermission('publish_page')">
                                         <Switch id="publish-directly" v-model="form.publish_directly" />
                                         <Label for="publish-directly">Publish Directly</Label>
                                     </div>
@@ -247,17 +256,13 @@ const changeNotesNewContent = (content) => {
                         <DrawerFooter class="container grid grid-cols-2">
                             <Button @click="submitPage">Submit</Button>
                             <DrawerClose>
-                                <Button variant="destructive" class="w-full">
-                                    Cancel
-                                </Button>
+                                <Button variant="destructive" class="w-full"> Cancel </Button>
                             </DrawerClose>
                         </DrawerFooter>
                     </DrawerContent>
                 </Drawer>
                 <div class="ml-2">
-                    <Button @click="back()" class="bg-destructive my-auto">
-                        Cancel
-                    </Button>
+                    <Button @click="back()" class="my-auto bg-destructive"> Cancel </Button>
                 </div>
             </div>
         </CardFooter>

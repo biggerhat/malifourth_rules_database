@@ -1,45 +1,57 @@
 <script setup lang="ts">
-import { Check, X, Bold, Italic, Underline, Minus } from "lucide-vue-next";
-import { ref, onMounted, toRef } from "vue";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { SymbolBar, TooltipSheet, LinkSheet } from "@/components/editor";
-import { useFilteredEntities } from "@/composables/useFilteredEntities";
+import { Check, X, Bold, Italic, Underline, Minus } from 'lucide-vue-next';
+import { ref, onMounted, toRef } from 'vue';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { SymbolBar, TooltipSheet, LinkSheet } from '@/components/editor';
+import { useFilteredEntities } from '@/composables/useFilteredEntities';
 
 const props = defineProps({
     content: {
         type: [Object, Array, String],
         required: false,
-        default() { return ""; }
+        default() {
+            return '';
+        },
     },
     uniqueIndex: {
         type: String,
         required: false,
-        default() { return null; }
+        default() {
+            return null;
+        },
     },
     indices: {
         type: [Object, Array],
         required: false,
-        default() { return {}; }
+        default() {
+            return {};
+        },
     },
     pages: {
         type: [Object, Array],
         required: false,
-        default() { return {}; }
+        default() {
+            return {};
+        },
     },
     sections: {
         type: [Object, Array],
         required: false,
-        default() { return {}; }
-    }
+        default() {
+            return {};
+        },
+    },
 });
 
 const emits = defineEmits(['closeEditor', 'saveContent']);
 
-const closeEditor = () => { emits('closeEditor'); };
+const closeEditor = () => {
+    emits('closeEditor');
+};
 
 const editor = ref(null);
-const selectedText = ref("");
-const text = ref("");
+const selectedText = ref('');
+const text = ref('');
 const caretStart = ref(0);
 const caretEnd = ref(0);
 
@@ -54,7 +66,7 @@ function updateCaret() {
     selectedText.value = editor.value.value.slice(caretStart.value, caretEnd.value);
 }
 
-function wrapWithTag(tag, tagText = "", tagSlug = null) {
+function wrapWithTag(tag, tagText = '', tagSlug = null) {
     if (!editor.value) return;
     const val = editor.value.value;
     let openingTag = `{{${tag}`;
@@ -67,19 +79,14 @@ function wrapWithTag(tag, tagText = "", tagSlug = null) {
 
     if (caretStart.value !== caretEnd.value) {
         const newVal =
-            val.slice(0, caretStart.value) +
-            openingTag +
-            val.slice(caretStart.value, caretEnd.value) +
-            closingTag +
-            val.slice(caretEnd.value);
+            val.slice(0, caretStart.value) + openingTag + val.slice(caretStart.value, caretEnd.value) + closingTag + val.slice(caretEnd.value);
 
         editor.value.value = newVal;
         const newCaret = caretEnd.value + tag.length + 5;
         editor.value.setSelectionRange(newCaret, newCaret);
     } else {
         const insertion = `${openingTag}${tagText}${closingTag}`;
-        editor.value.value =
-            val.slice(0, caretStart.value) + insertion + val.slice(caretStart.value);
+        editor.value.value = val.slice(0, caretStart.value) + insertion + val.slice(caretStart.value);
         const newCaret = caretStart.value + tag.length + 4;
         editor.value.setSelectionRange(newCaret, newCaret);
     }
@@ -94,8 +101,7 @@ function insertTag(tag) {
     const val = editor.value.value;
 
     const insertion = `{{${tag} /}}`;
-    editor.value.value =
-        val.slice(0, caretStart.value) + insertion + val.slice(caretStart.value);
+    editor.value.value = val.slice(0, caretStart.value) + insertion + val.slice(caretStart.value);
 
     const newCaret = caretStart.value + tag.length + 6;
     editor.value.setSelectionRange(newCaret, newCaret);
@@ -105,19 +111,17 @@ function insertTag(tag) {
     updateCaret();
 }
 
-onMounted(() => { text.value = props.content; });
+onMounted(() => {
+    text.value = props.content;
+});
 
 function save() {
-    const normalized = text.value.replace(/\n/g, "<br />");
+    const normalized = text.value.replace(/\n/g, '<br />');
     emits('saveContent', normalized);
 }
 
 // Filtered entities
-const {
-    indexFilterText, filteredIndices,
-    sectionFilterText, filteredSections,
-    pageFilterText, filteredPages,
-} = useFilteredEntities(
+const { indexFilterText, filteredIndices, sectionFilterText, filteredSections, pageFilterText, filteredPages } = useFilteredEntities(
     toRef(props, 'indices'),
     toRef(props, 'sections'),
     toRef(props, 'pages'),
@@ -125,7 +129,7 @@ const {
 
 // Link state
 const linkSheetOpen = ref(false);
-const linkText = ref("");
+const linkText = ref('');
 const linkUrl = ref(null);
 const selectedSection = ref(null);
 const selectedPage = ref(null);
@@ -158,18 +162,18 @@ const insertExternalLink = () => {
 
 // Tooltip state
 const tooltipSheetOpen = ref(false);
-const tooltipText = ref("");
+const tooltipText = ref('');
 const selectedIndex = ref(null);
 
 const clearValues = () => {
-    tooltipText.value = "";
+    tooltipText.value = '';
     selectedIndex.value = null;
     selectedSection.value = null;
     selectedPage.value = null;
-    indexFilterText.value = "";
-    sectionFilterText.value = "";
-    pageFilterText.value = "";
-    linkText.value = "";
+    indexFilterText.value = '';
+    sectionFilterText.value = '';
+    pageFilterText.value = '';
+    linkText.value = '';
 };
 
 const openTooltipSheet = () => {
@@ -192,7 +196,13 @@ const insertTooltip = () => {
                 <TooltipProvider>
                     <Tooltip>
                         <TooltipTrigger>
-                            <div class="bg-primary rounded !p-1 mx-1 border border-primary" :class="boldToggled ? 'bg-secondary border-secondary text-primary' : 'text-secondary'" @click="wrapWithTag('b')"><Bold class="mx-auto w-4 h-4" /></div>
+                            <div
+                                class="mx-1 rounded border border-primary bg-primary !p-1"
+                                :class="boldToggled ? 'border-secondary bg-secondary text-primary' : 'text-secondary'"
+                                @click="wrapWithTag('b')"
+                            >
+                                <Bold class="mx-auto h-4 w-4" />
+                            </div>
                         </TooltipTrigger>
                         <TooltipContent>Bold</TooltipContent>
                     </Tooltip>
@@ -200,7 +210,13 @@ const insertTooltip = () => {
                 <TooltipProvider>
                     <Tooltip>
                         <TooltipTrigger>
-                            <div class="bg-primary rounded !p-1 mx-1 border border-primary" :class="italicToggled ? 'bg-secondary border-secondary text-primary' : 'text-secondary'" @click="wrapWithTag('i')"><Italic class="mx-auto w-4 h-4" /></div>
+                            <div
+                                class="mx-1 rounded border border-primary bg-primary !p-1"
+                                :class="italicToggled ? 'border-secondary bg-secondary text-primary' : 'text-secondary'"
+                                @click="wrapWithTag('i')"
+                            >
+                                <Italic class="mx-auto h-4 w-4" />
+                            </div>
                         </TooltipTrigger>
                         <TooltipContent>Italic</TooltipContent>
                     </Tooltip>
@@ -208,7 +224,13 @@ const insertTooltip = () => {
                 <TooltipProvider>
                     <Tooltip>
                         <TooltipTrigger>
-                            <div class="bg-primary rounded !p-1 mx-1 border border-primary" :class="underlineToggled ? 'bg-secondary border-secondary text-primary' : 'text-secondary'" @click="wrapWithTag('u')"><Underline class="mx-auto w-4 h-4" /></div>
+                            <div
+                                class="mx-1 rounded border border-primary bg-primary !p-1"
+                                :class="underlineToggled ? 'border-secondary bg-secondary text-primary' : 'text-secondary'"
+                                @click="wrapWithTag('u')"
+                            >
+                                <Underline class="mx-auto h-4 w-4" />
+                            </div>
                         </TooltipTrigger>
                         <TooltipContent>Underline</TooltipContent>
                     </Tooltip>
@@ -216,7 +238,9 @@ const insertTooltip = () => {
                 <TooltipProvider>
                     <Tooltip>
                         <TooltipTrigger>
-                            <div class="bg-primary rounded !p-1 mx-1 border border-primary text-secondary" @click="insertTag('hr')"><Minus class="mx-auto w-4 h-4" /></div>
+                            <div class="mx-1 rounded border border-primary bg-primary !p-1 text-secondary" @click="insertTag('hr')">
+                                <Minus class="mx-auto h-4 w-4" />
+                            </div>
                         </TooltipTrigger>
                         <TooltipContent>Horizontal Line</TooltipContent>
                     </Tooltip>
@@ -229,7 +253,10 @@ const insertTooltip = () => {
                     :selected-index="selectedIndex"
                     @open-sheet="openTooltipSheet"
                     @insert-tooltip="insertTooltip"
-                    @cancel="tooltipSheetOpen = false; clearValues()"
+                    @cancel="
+                        tooltipSheetOpen = false;
+                        clearValues();
+                    "
                     @update:index-filter-text="indexFilterText = $event"
                     @update:tooltip-text="tooltipText = $event"
                     @update:selected-index="selectedIndex = $event"
@@ -248,7 +275,10 @@ const insertTooltip = () => {
                     @insert-section-link="insertSectionLink"
                     @insert-page-link="insertPageLink"
                     @insert-external-link="insertExternalLink"
-                    @cancel="linkSheetOpen = false; clearValues()"
+                    @cancel="
+                        linkSheetOpen = false;
+                        clearValues();
+                    "
                     @update:link-text="linkText = $event"
                     @update:link-url="linkUrl = $event"
                     @update:selected-section="selectedSection = $event"
@@ -260,16 +290,16 @@ const insertTooltip = () => {
         </div>
         <SymbolBar @insert-tag="insertTag" />
         <textarea
-            class="rounded border border-secondary w-full min-h-60 p-1"
+            class="min-h-60 w-full rounded border border-secondary p-1"
             ref="editor"
             @input="updateCaret"
             @keyup="updateCaret"
             @mouseup="updateCaret"
             v-model="text"
         ></textarea>
-        <div class="flex justify-end my-1">
-            <Check class="text-primary w-6 h-6 p-1 border border-border rounded bg-secondary mr-2" @click="save" />
-            <X class="text-muted-foreground w-6 h-6 p-1 border border-border rounded bg-secondary" @click="closeEditor" />
+        <div class="my-1 flex justify-end">
+            <Check class="mr-2 h-6 w-6 rounded border border-border bg-secondary p-1 text-primary" @click="save" />
+            <X class="h-6 w-6 rounded border border-border bg-secondary p-1 text-muted-foreground" @click="closeEditor" />
         </div>
     </div>
 </template>

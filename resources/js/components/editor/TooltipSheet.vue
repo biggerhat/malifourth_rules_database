@@ -23,7 +23,7 @@ const emit = defineEmits<{
     'update:selectedIndex': [value: LinkableEntity | null];
     'open-sheet': [];
     'insert-tooltip': [];
-    'cancel': [];
+    cancel: [];
 }>();
 </script>
 
@@ -33,13 +33,11 @@ const emit = defineEmits<{
             <TooltipProvider>
                 <Tooltip>
                     <TooltipTrigger>
-                        <div class="bg-primary rounded !p-1 mx-1 border border-primary text-secondary" @click="emit('open-sheet')">
-                            <MousePointerClick class="mx-auto w-4 h-4" />
+                        <div class="mx-1 rounded border border-primary bg-primary !p-1 text-secondary" @click="emit('open-sheet')">
+                            <MousePointerClick class="mx-auto h-4 w-4" />
                         </div>
                     </TooltipTrigger>
-                    <TooltipContent>
-                        Add Index Tooltip
-                    </TooltipContent>
+                    <TooltipContent> Add Index Tooltip </TooltipContent>
                 </Tooltip>
             </TooltipProvider>
         </SheetTrigger>
@@ -47,32 +45,49 @@ const emit = defineEmits<{
             <SheetHeader>
                 <SheetTitle>Add Index Tooltip</SheetTitle>
                 <SheetDescription class="text-primary">
-                    <div class="flex flex-col w-full mt-4 space-y-1.5">
+                    <div class="mt-4 flex w-full flex-col space-y-1.5">
                         <Label for="label">Tooltip Label</Label>
-                        <Input id="label" type="text" autofocus :model-value="props.tooltipText" @update:model-value="emit('update:tooltipText', $event)" placeholder="Tooltip Label" />
+                        <Input
+                            id="label"
+                            type="text"
+                            autofocus
+                            :model-value="props.tooltipText"
+                            @update:model-value="emit('update:tooltipText', $event)"
+                            placeholder="Tooltip Label"
+                        />
                     </div>
-                    <div class="flex flex-col w-full mt-4 space-y-1.5">
+                    <div class="mt-4 flex w-full flex-col space-y-1.5">
                         <Label>Selected Index</Label>
-                        <div class="w-full p-2 border border-secondary my-1 flex justify-between hover:bg-secondary" v-if="props.selectedIndex">
-                            <div @click="emit('update:tooltipText', props.selectedIndex.title)" class="my-auto">{{ props.selectedIndex.display_name }}</div>
+                        <div class="my-1 flex w-full justify-between border border-secondary p-2 hover:bg-secondary" v-if="props.selectedIndex">
+                            <div @click="emit('update:tooltipText', props.selectedIndex.title)" class="my-auto">
+                                {{ props.selectedIndex.display_name }}
+                            </div>
                             <SquareMinus class="my-auto" @click="emit('update:selectedIndex', null)" />
                         </div>
-                        <div v-else class="w-full p-2 my-1 text-muted-foreground">
-                            None
-                        </div>
+                        <div v-else class="my-1 w-full p-2 text-muted-foreground">None</div>
                     </div>
-                    <div class="flex w-full mt-4 space-y-1.5 justify-end gap-1">
+                    <div class="mt-4 flex w-full justify-end gap-1 space-y-1.5">
                         <Button :disabled="!props.selectedIndex" @click="emit('insert-tooltip')">Add Tooltip</Button>
                         <Button variant="outline" @click="emit('cancel')">Cancel</Button>
                     </div>
 
-                    <div class="flex flex-col w-full mt-12 space-y-1.5">
+                    <div class="mt-12 flex w-full flex-col space-y-1.5">
                         <hr class="border-primary" />
                         <Label for="indexFilter">Select An Index</Label>
-                        <Input id="indexFilter" type="text" :model-value="props.indexFilterText" @update:model-value="emit('update:indexFilterText', $event)" placeholder="Search..." />
+                        <Input
+                            id="indexFilter"
+                            type="text"
+                            :model-value="props.indexFilterText"
+                            @update:model-value="emit('update:indexFilterText', $event)"
+                            placeholder="Search..."
+                        />
                     </div>
                     <div class="max-h-100 overflow-y-auto">
-                        <div v-for="index in props.filteredIndices" :key="index.id" class="w-full p-2 border border-secondary my-1 flex justify-between hover:bg-secondary">
+                        <div
+                            v-for="index in props.filteredIndices"
+                            :key="index.id"
+                            class="my-1 flex w-full justify-between border border-secondary p-2 hover:bg-secondary"
+                        >
                             <div @click="emit('update:tooltipText', index.title)" class="my-auto">{{ index.display_name }}</div>
                             <SquarePlus class="my-auto" @click="emit('update:selectedIndex', index)" />
                         </div>

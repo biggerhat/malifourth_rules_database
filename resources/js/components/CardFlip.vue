@@ -5,18 +5,18 @@ const props = defineProps({
     frontImage: {
         type: String,
         required: false,
-        default: null
+        default: null,
     },
     backImage: {
         type: String,
         required: false,
-        default: null
+        default: null,
     },
     alt: {
         type: String,
         required: false,
-        default: ''
-    }
+        default: '',
+    },
 });
 
 const flipped = ref(false);
@@ -41,7 +41,7 @@ const flip = () => {
             @keydown.enter="flip"
         >
             <div
-                class="card-flip-inner relative w-full aspect-[5/7]"
+                class="card-flip-inner relative aspect-[5/7] w-full"
                 :class="{ 'card-flipped': flipped }"
                 style="transition: transform 0.5s; transform-style: preserve-3d"
             >
@@ -54,7 +54,7 @@ const flip = () => {
                         decoding="async"
                         class="h-full w-full rounded-md border bg-muted object-contain"
                     />
-                    <div v-else class="h-full w-full rounded-md border border-dashed flex items-center justify-center text-sm text-muted-foreground">
+                    <div v-else class="flex h-full w-full items-center justify-center rounded-md border border-dashed text-sm text-muted-foreground">
                         No card image
                     </div>
                 </div>
@@ -70,9 +70,7 @@ const flip = () => {
                 </div>
             </div>
         </div>
-        <div v-if="canFlip" class="text-center text-xs text-muted-foreground mt-2">
-            Click to flip
-        </div>
+        <div v-if="canFlip" class="mt-2 text-center text-xs text-muted-foreground">Click to flip</div>
     </div>
 </template>
 

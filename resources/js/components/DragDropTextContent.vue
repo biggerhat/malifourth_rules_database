@@ -37,13 +37,13 @@ const replaceNewline = (text) => {
             </span>
 
             <!-- Backward compat: flat formatting segments with string content -->
-            <strong v-else-if="element.type === 'strong' && typeof element.content === 'string'" class="bg-secondary p-1 rounded inline">
+            <strong v-else-if="element.type === 'strong' && typeof element.content === 'string'" class="inline rounded bg-secondary p-1">
                 {{ ' ' + element.content }}
             </strong>
-            <i v-else-if="element.type === 'i' && typeof element.content === 'string'" class="bg-secondary p-1 rounded inline">
+            <i v-else-if="element.type === 'i' && typeof element.content === 'string'" class="inline rounded bg-secondary p-1">
                 {{ ' ' + element.content }}
             </i>
-            <u v-else-if="element.type === 'u' && typeof element.content === 'string'" class="bg-secondary p-1 rounded inline">
+            <u v-else-if="element.type === 'u' && typeof element.content === 'string'" class="inline rounded bg-secondary p-1">
                 {{ ' ' + element.content }}
             </u>
 
@@ -56,34 +56,23 @@ const replaceNewline = (text) => {
             <br v-else-if="element.type === 'br'" />
 
             <!-- Tooltip -->
-            <div
-                v-else-if="element.type === 'indexTooltip'"
-                class="bg-secondary p-1 rounded inline"
-            >
-                {{ ' ' + element.content.text }} (Tooltip)
-            </div>
+            <div v-else-if="element.type === 'indexTooltip'" class="inline rounded bg-secondary p-1">{{ ' ' + element.content.text }} (Tooltip)</div>
 
             <!-- Links -->
             <div
                 v-else-if="element.type === 'sectionLink' || element.type === 'pageLink' || element.type === 'Link'"
-                class="bg-secondary p-1 rounded inline"
+                class="inline rounded bg-secondary p-1"
             >
                 {{ ' ' + element.content.text }} (Link)
             </div>
 
             <!-- Symbols -->
-            <div
-                v-else-if="isSymbolTag(element.type)"
-                class="bg-secondary p-1 rounded inline"
-            >
+            <div v-else-if="isSymbolTag(element.type)" class="inline rounded bg-secondary p-1">
                 <component :is="COMPONENT_MAP[element.type]" class="h-4" />
             </div>
 
             <!-- Fallback -->
-            <div
-                v-else
-                class="bg-secondary p-1 rounded inline"
-            >
+            <div v-else class="inline rounded bg-secondary p-1">
                 {{ ' ' + element.content }}
             </div>
         </template>

@@ -1,27 +1,19 @@
-import { ref, computed, type Ref } from 'vue';
 import type { LinkableEntity } from '@/types/content';
+import { computed, ref, type Ref } from 'vue';
 
-export function useFilteredEntities(
-    indices: Ref<LinkableEntity[]>,
-    sections: Ref<LinkableEntity[]>,
-    pages?: Ref<LinkableEntity[]>,
-) {
+export function useFilteredEntities(indices: Ref<LinkableEntity[]>, sections: Ref<LinkableEntity[]>, pages?: Ref<LinkableEntity[]>) {
     const indexFilterText = ref('');
     const filteredIndices = computed(() => {
         const filter = indexFilterText.value;
         if (!filter.length) return indices.value;
-        return indices.value.filter(index =>
-            index.title.toLowerCase().includes(filter.toLowerCase()),
-        );
+        return indices.value.filter((index) => index.title.toLowerCase().includes(filter.toLowerCase()));
     });
 
     const sectionFilterText = ref('');
     const filteredSections = computed(() => {
         const filter = sectionFilterText.value;
         if (!filter.length) return sections.value;
-        return sections.value.filter(section =>
-            section.title.toLowerCase().includes(filter.toLowerCase()),
-        );
+        return sections.value.filter((section) => section.title.toLowerCase().includes(filter.toLowerCase()));
     });
 
     const pageFilterText = ref('');
@@ -29,9 +21,7 @@ export function useFilteredEntities(
         if (!pages) return [];
         const filter = pageFilterText.value;
         if (!filter.length) return pages.value;
-        return pages.value.filter(page =>
-            page.title.toLowerCase().includes(filter.toLowerCase()),
-        );
+        return pages.value.filter((page) => page.title.toLowerCase().includes(filter.toLowerCase()));
     });
 
     return {

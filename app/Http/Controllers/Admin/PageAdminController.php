@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Actions\Approvals\CreateApprovalAction;
-use App\Enums\MessageTypeEnum;
+use App\Http\Controllers\Admin\Concerns\HandlesContentActions;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\IndexListResource;
 use App\Http\Resources\PageListResource;
@@ -13,10 +13,25 @@ use App\Models\Index;
 use App\Models\Page;
 use App\Models\Section;
 use App\Services\ContentBuilder\ContentBuilder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Inertia\Response;
+use Inertia\ResponseFactory;
 
 class PageAdminController extends Controller
 {
+    use HandlesContentActions;
+
+    protected string $contentModel = Page::class;
+
+    protected string $routePrefix = 'admin.pages';
+
+    protected string $plural = 'page(s)';
+
+    protected string $titleColumn = 'title';
+
+    protected bool $bulkDeleteUnpublishedOnly = true;
+
     public function list(Request $request)
     {
         return PageListResource::collection(
@@ -52,7 +67,7 @@ class PageAdminController extends Controller
         ];
     }
 
-    public function index(Request $request): \Inertia\Response|\Inertia\ResponseFactory
+    public function index(Request $request): Response|ResponseFactory
     {
         return inertia('Admin/Pages/Index', [
             'pages' => Page::with('approval', 'batch')
@@ -62,7 +77,7 @@ class PageAdminController extends Controller
         ]);
     }
 
-    public function create(Request $request): \Inertia\Response|\Inertia\ResponseFactory
+    public function create(Request $request): Response|ResponseFactory
     {
         return inertia('Admin/Pages/PageForm', [
             'batches' => Batch::unpublished()->orderBy('id', 'desc')->get(),
@@ -78,7 +93,7 @@ class PageAdminController extends Controller
         ]);
     }
 
-    public function edit(Request $request, Page $page): \Inertia\Response|\Inertia\ResponseFactory
+    public function edit(Request $request, Page $page): Response|ResponseFactory
     {
         return inertia('Admin/Pages/PageForm', [
             'page' => $page->loadMissing('approval.rejectedBy'),
@@ -95,89 +110,43 @@ class PageAdminController extends Controller
         ]);
     }
 
-    public function store(Request $request): \Illuminate\Http\RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
         $page = $this->validateAndSave($request);
 
         return to_route('admin.pages.index')->withMessage($page->title.' created successfully!');
     }
 
-    public function update(Request $request, Page $page): \Illuminate\Http\RedirectResponse
+    public function update(Request $request, Page $page): RedirectResponse
     {
         $page = $this->validateAndSave($request, $page);
 
         return to_route('admin.pages.index')->withMessage($page->title.' updated successfully!');
     }
 
-    public function delete(Request $request, Page $page): \Illuminate\Http\RedirectResponse
+    public function delete(Request $request, Page $page): RedirectResponse
     {
-        $name = $page->title;
-
-        $page->delete();
-
-        return to_route('admin.pages.index')->withMessage($name.' has been deleted.');
+        return $this->deleteItem($page);
     }
 
-    public function publish(Request $request, Page $page): \Illuminate\Http\RedirectResponse
+    public function publish(Request $request, Page $page): RedirectResponse
     {
-        try {
-            $page->publish($request->user());
-        } catch (\Exception $exception) {
-            return redirect()->back()->withMessage($exception->getMessage(), messageType: MessageTypeEnum::destructive);
-        }
-
-        return to_route('admin.pages.index')->withMessage($page->title.' has been published!');
+        return $this->publishItem($request, $page);
     }
 
-    public function bulkApprove(Request $request): \Illuminate\Http\RedirectResponse
+    public function bulkApprove(Request $request): RedirectResponse
     {
-        $validated = $request->validate(['ids' => ['required', 'array'], 'ids.*' => ['integer']]);
-        $items = Page::with('approval')->whereIn('id', $validated['ids'])->get();
-        $count = 0;
-
-        foreach ($items as $item) {
-            if ($item->approval && ! $item->approval->approved_at) {
-                $item->approval->update([
-                    'approved_at' => now(),
-                    'approved_by' => $request->user()->id,
-                ]);
-                $count++;
-            }
-        }
-
-        return redirect()->back()->withMessage("{$count} page(s) approved.");
+        return $this->bulkApproveItems($request);
     }
 
-    public function bulkPublish(Request $request): \Illuminate\Http\RedirectResponse
+    public function bulkPublish(Request $request): RedirectResponse
     {
-        $validated = $request->validate(['ids' => ['required', 'array'], 'ids.*' => ['integer']]);
-        $items = Page::with('approval')->whereIn('id', $validated['ids'])->get();
-        $count = 0;
-        $errors = [];
-
-        foreach ($items as $item) {
-            try {
-                $item->publish($request->user());
-                $count++;
-            } catch (\Exception $e) {
-                $errors[] = $item->title.': '.$e->getMessage();
-            }
-        }
-
-        $message = "{$count} page(s) published.";
-        if (! empty($errors)) {
-            $message .= ' Errors: '.implode('; ', $errors);
-        }
-
-        return redirect()->back()->withMessage($message);
+        return $this->bulkPublishItems($request);
     }
 
-    public function bulkDelete(Request $request): \Illuminate\Http\RedirectResponse
+    public function bulkDelete(Request $request): RedirectResponse
     {
-        $validated = $request->validate(['ids' => ['required', 'array'], 'ids.*' => ['integer']]);
-        $count = Page::whereIn('id', $validated['ids'])->whereNull('published_at')->delete();
-
-        return redirect()->back()->withMessage("{$count} page(s) deleted.");
+        return $this->bulkDeleteItems($request);
     }
 
     private function validateAndSave(Request $request, ?Page $page = null): Page

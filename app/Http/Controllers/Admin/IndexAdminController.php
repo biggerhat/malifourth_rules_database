@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Actions\Approvals\CreateApprovalAction;
 use App\Enums\IndexTypeEnum;
-use App\Enums\MessageTypeEnum;
+use App\Http\Controllers\Admin\Concerns\HandlesContentActions;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\IndexListResource;
 use App\Http\Resources\PageListResource;
@@ -14,13 +14,28 @@ use App\Models\Index;
 use App\Models\Page;
 use App\Models\Section;
 use App\Services\ContentBuilder\ContentBuilder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Inertia\Response;
+use Inertia\ResponseFactory;
 use Str;
 
 class IndexAdminController extends Controller
 {
+    use HandlesContentActions;
+
+    protected string $contentModel = Index::class;
+
+    protected string $routePrefix = 'admin.indices';
+
+    protected string $plural = 'index(es)';
+
+    protected string $titleColumn = 'title';
+
+    protected bool $bulkDeleteUnpublishedOnly = true;
+
     public function list(Request $request)
     {
         return IndexListResource::collection(
@@ -56,7 +71,7 @@ class IndexAdminController extends Controller
         ];
     }
 
-    public function index(Request $request): \Inertia\Response|\Inertia\ResponseFactory
+    public function index(Request $request): Response|ResponseFactory
     {
         return inertia('Admin/Indices/Index', [
             'indices' => Index::with('approval', 'batch')
@@ -66,7 +81,7 @@ class IndexAdminController extends Controller
         ]);
     }
 
-    public function create(Request $request): \Inertia\Response|\Inertia\ResponseFactory
+    public function create(Request $request): Response|ResponseFactory
     {
         return inertia('Admin/Indices/IndexForm', [
             'index_types' => IndexTypeEnum::toSelectOptions(),
@@ -83,10 +98,10 @@ class IndexAdminController extends Controller
         ]);
     }
 
-    public function edit(Request $request, Index $index): \Inertia\Response|\Inertia\ResponseFactory
+    public function edit(Request $request, Index $index): Response|ResponseFactory
     {
         return inertia('Admin/Indices/IndexForm', [
-            'index' => $index->loadMissing('approval'),
+            'index' => $index->loadMissing('approval.rejectedBy'),
             'index_types' => IndexTypeEnum::toSelectOptions(),
             'batches' => Batch::unpublished()->orderBy('id', 'desc')->get(),
             'indices' => IndexListResource::collection(
@@ -101,89 +116,43 @@ class IndexAdminController extends Controller
         ]);
     }
 
-    public function store(Request $request): \Illuminate\Http\RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
         $index = $this->validateAndSave($request);
 
         return to_route('admin.indices.index')->withMessage($index->title.' created successfully!');
     }
 
-    public function update(Request $request, Index $index): \Illuminate\Http\RedirectResponse
+    public function update(Request $request, Index $index): RedirectResponse
     {
         $index = $this->validateAndSave($request, $index);
 
         return to_route('admin.indices.index')->withMessage($index->title.' updated successfully!');
     }
 
-    public function delete(Request $request, Index $index): \Illuminate\Http\RedirectResponse
+    public function delete(Request $request, Index $index): RedirectResponse
     {
-        $name = $index->title;
-
-        $index->delete();
-
-        return to_route('admin.indices.index')->withMessage($name.' has been deleted.');
+        return $this->deleteItem($index);
     }
 
-    public function publish(Request $request, Index $index): \Illuminate\Http\RedirectResponse
+    public function publish(Request $request, Index $index): RedirectResponse
     {
-        try {
-            $index->publish($request->user());
-        } catch (\Exception $exception) {
-            return redirect()->back()->withMessage($exception->getMessage(), messageType: MessageTypeEnum::destructive);
-        }
-
-        return to_route('admin.indices.index')->withMessage($index->title.' has been published!');
+        return $this->publishItem($request, $index);
     }
 
-    public function bulkApprove(Request $request): \Illuminate\Http\RedirectResponse
+    public function bulkApprove(Request $request): RedirectResponse
     {
-        $validated = $request->validate(['ids' => ['required', 'array'], 'ids.*' => ['integer']]);
-        $items = Index::with('approval')->whereIn('id', $validated['ids'])->get();
-        $count = 0;
-
-        foreach ($items as $item) {
-            if ($item->approval && ! $item->approval->approved_at) {
-                $item->approval->update([
-                    'approved_at' => now(),
-                    'approved_by' => $request->user()->id,
-                ]);
-                $count++;
-            }
-        }
-
-        return redirect()->back()->withMessage("{$count} index(es) approved.");
+        return $this->bulkApproveItems($request);
     }
 
-    public function bulkPublish(Request $request): \Illuminate\Http\RedirectResponse
+    public function bulkPublish(Request $request): RedirectResponse
     {
-        $validated = $request->validate(['ids' => ['required', 'array'], 'ids.*' => ['integer']]);
-        $items = Index::with('approval')->whereIn('id', $validated['ids'])->get();
-        $count = 0;
-        $errors = [];
-
-        foreach ($items as $item) {
-            try {
-                $item->publish($request->user());
-                $count++;
-            } catch (\Exception $e) {
-                $errors[] = $item->title.': '.$e->getMessage();
-            }
-        }
-
-        $message = "{$count} index(es) published.";
-        if (! empty($errors)) {
-            $message .= ' Errors: '.implode('; ', $errors);
-        }
-
-        return redirect()->back()->withMessage($message);
+        return $this->bulkPublishItems($request);
     }
 
-    public function bulkDelete(Request $request): \Illuminate\Http\RedirectResponse
+    public function bulkDelete(Request $request): RedirectResponse
     {
-        $validated = $request->validate(['ids' => ['required', 'array'], 'ids.*' => ['integer']]);
-        $count = Index::whereIn('id', $validated['ids'])->whereNull('published_at')->delete();
-
-        return redirect()->back()->withMessage("{$count} index(es) deleted.");
+        return $this->bulkDeleteItems($request);
     }
 
     private function validateAndSave(Request $request, ?Index $index = null): Index

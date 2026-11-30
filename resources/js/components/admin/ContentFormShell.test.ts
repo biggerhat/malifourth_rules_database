@@ -1,6 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { reactive, ref } from 'vue';
+import { markRaw, reactive, ref } from 'vue';
 import ContentFormShell from './ContentFormShell.vue';
 
 vi.mock('@/composables/hasPermission', () => ({ hasPermission: () => true }));
@@ -60,7 +60,7 @@ describe('ContentFormShell', () => {
     it('offers to restore a local draft', async () => {
         const restore = vi.fn();
         const discard = vi.fn();
-        const wrapper = mountShell({ autosave: { available: ref({ savedAt: Date.now(), values: {} }), restore, discard, clear: vi.fn() } });
+        const wrapper = mountShell({ autosave: markRaw({ available: ref({ savedAt: Date.now(), values: {} }), restore, discard, clear: vi.fn() }) });
 
         const buttons = wrapper.findAll('[role="status"] button');
         await buttons[0].trigger('click');

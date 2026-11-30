@@ -4,19 +4,34 @@ namespace App\Http\Controllers\Admin;
 
 use App\Actions\Approvals\CreateApprovalAction;
 use App\Enums\FactionEnum;
-use App\Enums\MessageTypeEnum;
+use App\Http\Controllers\Admin\Concerns\HandlesContentActions;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\CardErrataListResource;
 use App\Models\Batch;
 use App\Models\CardErrata;
 use App\Services\ContentBuilder\ContentBuilder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Inertia\Response;
+use Inertia\ResponseFactory;
 use Str;
 
 class CardErrataAdminController extends Controller
 {
+    use HandlesContentActions;
+
+    protected string $contentModel = CardErrata::class;
+
+    protected string $routePrefix = 'admin.card-errata';
+
+    protected string $plural = 'card errata';
+
+    protected string $titleColumn = 'card_name';
+
+    protected bool $bulkDeleteUnpublishedOnly = true;
+
     private const IMAGE_RULES = ['nullable', 'file', 'max:30000', 'mimes:heic,jpeg,jpg,png,webp'];
 
     public function list(Request $request)
@@ -63,7 +78,7 @@ class CardErrataAdminController extends Controller
         ];
     }
 
-    public function index(Request $request): \Inertia\Response|\Inertia\ResponseFactory
+    public function index(Request $request): Response|ResponseFactory
     {
         return inertia('Admin/CardErrata/Index', [
             'cardErratas' => CardErrata::with('approval', 'batch', 'entries')
@@ -73,7 +88,7 @@ class CardErrataAdminController extends Controller
         ]);
     }
 
-    public function create(Request $request): \Inertia\Response|\Inertia\ResponseFactory
+    public function create(Request $request): Response|ResponseFactory
     {
         return inertia('Admin/CardErrata/CardErrataForm', [
             'batches' => Batch::unpublished()->orderBy('id', 'desc')->get(),
@@ -81,7 +96,7 @@ class CardErrataAdminController extends Controller
         ]);
     }
 
-    public function edit(Request $request, CardErrata $cardErrata): \Inertia\Response|\Inertia\ResponseFactory
+    public function edit(Request $request, CardErrata $cardErrata): Response|ResponseFactory
     {
         return inertia('Admin/CardErrata/CardErrataForm', [
             'cardErrata' => $cardErrata->loadMissing('approval', 'entries'),
@@ -90,89 +105,43 @@ class CardErrataAdminController extends Controller
         ]);
     }
 
-    public function store(Request $request): \Illuminate\Http\RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
         $cardErrata = $this->validateAndSave($request);
 
         return to_route('admin.card-errata.index')->withMessage($cardErrata->card_name.' created successfully!');
     }
 
-    public function update(Request $request, CardErrata $cardErrata): \Illuminate\Http\RedirectResponse
+    public function update(Request $request, CardErrata $cardErrata): RedirectResponse
     {
         $cardErrata = $this->validateAndSave($request, $cardErrata);
 
         return to_route('admin.card-errata.index')->withMessage($cardErrata->card_name.' updated successfully!');
     }
 
-    public function delete(Request $request, CardErrata $cardErrata): \Illuminate\Http\RedirectResponse
+    public function delete(Request $request, CardErrata $cardErrata): RedirectResponse
     {
-        $name = $cardErrata->card_name;
-
-        $cardErrata->delete();
-
-        return to_route('admin.card-errata.index')->withMessage($name.' has been deleted.');
+        return $this->deleteItem($cardErrata);
     }
 
-    public function publish(Request $request, CardErrata $cardErrata): \Illuminate\Http\RedirectResponse
+    public function publish(Request $request, CardErrata $cardErrata): RedirectResponse
     {
-        try {
-            $cardErrata->publish($request->user());
-        } catch (\Exception $exception) {
-            return redirect()->back()->withMessage($exception->getMessage(), messageType: MessageTypeEnum::destructive);
-        }
-
-        return to_route('admin.card-errata.index')->withMessage($cardErrata->card_name.' has been published!');
+        return $this->publishItem($request, $cardErrata);
     }
 
-    public function bulkApprove(Request $request): \Illuminate\Http\RedirectResponse
+    public function bulkApprove(Request $request): RedirectResponse
     {
-        $validated = $request->validate(['ids' => ['required', 'array'], 'ids.*' => ['integer']]);
-        $items = CardErrata::with('approval')->whereIn('id', $validated['ids'])->get();
-        $count = 0;
-
-        foreach ($items as $item) {
-            if ($item->approval && ! $item->approval->approved_at) {
-                $item->approval->update([
-                    'approved_at' => now(),
-                    'approved_by' => $request->user()->id,
-                ]);
-                $count++;
-            }
-        }
-
-        return redirect()->back()->withMessage("{$count} card errata approved.");
+        return $this->bulkApproveItems($request);
     }
 
-    public function bulkPublish(Request $request): \Illuminate\Http\RedirectResponse
+    public function bulkPublish(Request $request): RedirectResponse
     {
-        $validated = $request->validate(['ids' => ['required', 'array'], 'ids.*' => ['integer']]);
-        $items = CardErrata::with('approval')->whereIn('id', $validated['ids'])->get();
-        $count = 0;
-        $errors = [];
-
-        foreach ($items as $item) {
-            try {
-                $item->publish($request->user());
-                $count++;
-            } catch (\Exception $e) {
-                $errors[] = $item->card_name.': '.$e->getMessage();
-            }
-        }
-
-        $message = "{$count} card errata published.";
-        if (! empty($errors)) {
-            $message .= ' Errors: '.implode('; ', $errors);
-        }
-
-        return redirect()->back()->withMessage($message);
+        return $this->bulkPublishItems($request);
     }
 
-    public function bulkDelete(Request $request): \Illuminate\Http\RedirectResponse
+    public function bulkDelete(Request $request): RedirectResponse
     {
-        $validated = $request->validate(['ids' => ['required', 'array'], 'ids.*' => ['integer']]);
-        $count = CardErrata::whereIn('id', $validated['ids'])->whereNull('published_at')->delete();
-
-        return redirect()->back()->withMessage("{$count} card errata deleted.");
+        return $this->bulkDeleteItems($request);
     }
 
     private function validateAndSave(Request $request, ?CardErrata $cardErrata = null): CardErrata

@@ -1,5 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { markRaw, reactive, ref } from 'vue';
 import ContentFormShell from './ContentFormShell.vue';
 
@@ -28,6 +28,10 @@ beforeEach(() => {
         removeListener: () => {},
     }));
 });
+
+// vaul-vue (the drawer) schedules a 200ms timer that touches `document`; let it fire while jsdom
+// is still alive, or it surfaces as an unhandled "document is not defined" after teardown on slow CI.
+afterAll(() => new Promise((resolve) => setTimeout(resolve, 300)));
 
 describe('ContentFormShell', () => {
     it('shows the new-item warning only when creating', async () => {

@@ -28,6 +28,10 @@ class CreateApprovalAction
             ]);
         }
 
+        if (! $approveDirectly) {
+            ReviewApprovalAction::requestReview($approval);
+        }
+
         return $approval;
     }
 }

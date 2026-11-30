@@ -222,9 +222,17 @@ Route::prefix('admin')->middleware(['auth', 'verified'])->name('admin.')->group(
         });
 
     Route::controller(ApprovalAdminController::class)->prefix('approvals')->name('approvals.')->group(function () {
-        // Per-type authorization happens in the controller; here we only require *some* approve permission.
-        Route::get('/', 'index')->name('index')->middleware(['permission:approve_batch|approve_index|approve_section|approve_page|approve_season|approve_scheme|approve_strategy|approve_season_page|approve_faq|approve_errata|approve_card_errata']);
-        Route::post('/update/{approval}', 'update')->name('update')->middleware(['permission:approve_batch|approve_index|approve_section|approve_page|approve_season|approve_scheme|approve_strategy|approve_season_page|approve_faq|approve_errata|approve_card_errata']);
+        // Per-type authorization happens in the controller; here we only require *some* relevant permission
+        // (editors need the queue too, to see change requests on their own submissions).
+        $any = 'permission:'.implode('|', collect(['approve', 'publish', 'add', 'edit'])
+            ->flatMap(fn ($action) => collect(['batch', 'index', 'section', 'page', 'season', 'scheme', 'strategy', 'season_page', 'faq', 'errata', 'card_errata'])->map(fn ($m) => "{$action}_{$m}"))
+            ->all());
+
+        Route::get('/', 'index')->name('index')->middleware([$any]);
+        Route::get('/show/{approval}', 'show')->name('show')->middleware([$any]);
+        Route::post('/update/{approval}', 'update')->name('update')->middleware([$any]);
+        Route::post('/publish', 'publish')->name('publish')->middleware([$any]);
+        Route::post('/notifications/read', 'markNotificationsRead')->name('notifications.read');
     });
 
 });

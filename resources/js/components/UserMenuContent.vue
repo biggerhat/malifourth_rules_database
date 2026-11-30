@@ -2,7 +2,8 @@
 import UserInfo from '@/components/UserInfo.vue';
 import { DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import type { User } from '@/types';
-import { Link, router } from '@inertiajs/vue3';
+import { Link, router, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
 import { LogOut, Settings, PencilRuler } from 'lucide-vue-next';
 import { hasPermission } from '@/composables/hasPermission';
 
@@ -15,6 +16,12 @@ const handleLogout = () => {
 };
 
 defineProps<Props>();
+
+const page = usePage();
+const workflowCount = computed(() => {
+    const workflow = page.props.workflow as { review: number; unread: number } | null | undefined;
+    return (workflow?.review ?? 0) + (workflow?.unread ?? 0);
+});
 </script>
 
 <template>
@@ -58,7 +65,13 @@ defineProps<Props>();
         <DropdownMenuItem :as-child="true">
             <Link class="block w-full" :href="route('admin.approvals.index')" prefetch as="button">
                 <PencilRuler class="mr-2 h-4 w-4" />
-                Approvals
+                Review queue
+                <span
+                    v-if="workflowCount"
+                    class="ml-auto rounded-full bg-primary px-1.5 text-xs text-primary-foreground"
+                    :aria-label="`${workflowCount} waiting`"
+                    >{{ workflowCount }}</span
+                >
             </Link>
         </DropdownMenuItem>
         <DropdownMenuItem :as-child="true" v-if="hasPermission('view_index')">

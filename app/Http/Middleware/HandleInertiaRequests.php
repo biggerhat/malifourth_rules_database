@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\ApprovablesEnum;
+use App\Models\Approval;
 use App\Models\NavigationItem;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -53,6 +55,7 @@ class HandleInertiaRequests extends Middleware
                 ...(new Ziggy($request->user() ? null : 'public'))->toArray(),
                 'location' => $request->url(),
             ],
+            'workflow' => fn () => $this->workflow($request),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'navigationItems' => fn () => NavigationItem::active()
                 ->with('linkable:id,title,slug')
@@ -61,6 +64,31 @@ class HandleInertiaRequests extends Middleware
                     'title' => $item->title,
                     'href' => $item->resolvedUrl(),
                 ]),
+        ];
+    }
+
+    /**
+     * Counts for the admin menu: items waiting on this user's review, and unread notifications.
+     *
+     * @return array{review: int, unread: int}|null
+     */
+    private function workflow(Request $request): ?array
+    {
+        $user = $request->user();
+
+        if (! $user) {
+            return null;
+        }
+
+        $classes = collect(ApprovablesEnum::cases())
+            ->filter(fn (ApprovablesEnum $type) => $user->can('approve_'.$type->value))
+            ->map(fn (ApprovablesEnum $type) => $type->modelClass())
+            ->values()
+            ->all();
+
+        return [
+            'review' => $classes === [] ? 0 : Approval::pending()->whereIn('approvable_type', $classes)->where('initiated_by', '!=', $user->id)->count(),
+            'unread' => $user->unreadNotifications()->count(),
         ];
     }
 }

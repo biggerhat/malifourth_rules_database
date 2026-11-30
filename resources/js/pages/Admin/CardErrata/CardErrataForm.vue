@@ -3,6 +3,7 @@ import ContentFormShell from '@/components/admin/ContentFormShell.vue';
 import NotesFields from '@/components/admin/NotesFields.vue';
 import { computed, onMounted, ref } from 'vue';
 import { useForm } from '@inertiajs/vue3';
+import { useDraftAutosave } from '@/composables/useDraftAutosave';
 import axios from 'axios';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -79,7 +80,18 @@ onMounted(() => {
             what_it_is_now: entry.what_it_is_now ?? '',
         }));
     }
+
+    autosave.start();
 });
+
+// Local safety net for long edits: offered back if the tab closes before saving. Images aren't stored.
+const autosave = useDraftAutosave(`card-errata:${(props.cardErrata as { slug?: string } | null)?.slug ?? 'new'}`, form, [
+    'faction',
+    'card_name',
+    'internal_notes',
+    'change_notes',
+    'entries',
+]);
 
 const addEntry = () => {
     form.entries.push(makeEmptyEntry());
@@ -132,6 +144,7 @@ const submitUrl = computed(() =>
         :form="form"
         :batches="props.batches"
         :submit-url="submitUrl"
+        :autosave="autosave"
         new-warning="Make sure you want an entirely NEW card."
         edit-warning="If you just want to add more errata to an existing card, you need to edit it."
     >

@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\ApprovablesEnum;
+use App\Enums\PermissionEnum;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -23,9 +25,69 @@ class Approval extends Model
 
     protected $guarded = ['id'];
 
+    public const STATUS_PENDING = 'pending';
+
+    public const STATUS_APPROVED = 'approved';
+
+    public const STATUS_REJECTED = 'rejected';
+
+    protected function casts(): array
+    {
+        return ['rejected_at' => 'datetime'];
+    }
+
+    protected static function booted(): void
+    {
+        // Approving (by any route, including the bulk actions) supersedes an earlier rejection.
+        static::saving(function (Approval $approval) {
+            if ($approval->isDirty('approved_at') && $approval->approved_at) {
+                $approval->rejected_at = null;
+                $approval->rejected_by = null;
+                $approval->rejection_reason = null;
+            }
+        });
+    }
+
     public function scopeUnapproved(Builder $query): Builder
     {
         return $query->whereNull('approved_at');
+    }
+
+    public function scopePending(Builder $query): Builder
+    {
+        return $query->whereNull('approved_at')->whereNull('rejected_at');
+    }
+
+    public function status(): string
+    {
+        return match (true) {
+            (bool) $this->approved_at => self::STATUS_APPROVED,
+            (bool) $this->rejected_at => self::STATUS_REJECTED,
+            default => self::STATUS_PENDING,
+        };
+    }
+
+    /** The `approve_<type>` / `publish_<type>` suffix, e.g. "season_page". */
+    public function permissionName(): ?string
+    {
+        return $this->approvable ? PermissionEnum::modelPermissionName(get_class($this->approvable)) : null;
+    }
+
+    public function approvableTitle(): string
+    {
+        return (string) ($this->approvable->title ?? $this->approvable->name ?? '');
+    }
+
+    public function approvableType(): string
+    {
+        $type = $this->approvable ? ApprovablesEnum::fromClass(get_class($this->approvable)) : null;
+
+        return $type?->label() ?? '';
+    }
+
+    public function rejectedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'rejected_by', 'id');
     }
 
     public function initiatedBy(): BelongsTo

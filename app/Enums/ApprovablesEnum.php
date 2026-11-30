@@ -15,6 +15,7 @@ use App\Models\Section;
 use App\Models\Strategy;
 use App\Traits\Attributes\UsesEnumLabel;
 use App\Traits\UsesEnumSelectOptions;
+use Illuminate\Database\Eloquent\Model;
 
 enum ApprovablesEnum: string
 {
@@ -48,6 +49,24 @@ enum ApprovablesEnum: string
             SeasonPage::class => self::SeasonPage,
             Strategy::class => self::Strategy,
             default => null,
+        };
+    }
+
+    /** @return class-string<Model> */
+    public function modelClass(): string
+    {
+        return match ($this) {
+            self::Batch => Batch::class,
+            self::Errata => Errata::class,
+            self::CardErrata => CardErrata::class,
+            self::Faq => Faq::class,
+            self::Index => Index::class,
+            self::Page => Page::class,
+            self::Season => Season::class,
+            self::Section => Section::class,
+            self::Scheme => Scheme::class,
+            self::SeasonPage => SeasonPage::class,
+            self::Strategy => Strategy::class,
         };
     }
 

@@ -72,10 +72,10 @@ it('only lists approvals the user is allowed to approve', function () {
     $this->actingAs(userWith(['add_page']))->post(route('admin.pages.store'), pageAttributes());
 
     $this->actingAs(userWith(['approve_section']))->get(route('admin.approvals.index'))
-        ->assertInertia(fn ($page) => $page->where('approvals', []));
+        ->assertInertia(fn ($page) => $page->where('queue.review', [])->where('queue.mine', []));
 
     $this->actingAs(userWith(['approve_page']))->get(route('admin.approvals.index'))
-        ->assertInertia(fn ($page) => $page->has('approvals', 1));
+        ->assertInertia(fn ($page) => $page->has('queue.review', 1));
 });
 
 it('ignores approve/publish "directly" flags for users without those permissions', function () {

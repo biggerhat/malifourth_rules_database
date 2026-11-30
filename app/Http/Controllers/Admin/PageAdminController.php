@@ -81,7 +81,7 @@ class PageAdminController extends Controller
     public function edit(Request $request, Page $page): \Inertia\Response|\Inertia\ResponseFactory
     {
         return inertia('Admin/Pages/PageForm', [
-            'page' => $page->loadMissing('approval'),
+            'page' => $page->loadMissing('approval.rejectedBy'),
             'batches' => Batch::unpublished()->orderBy('id', 'desc')->get(),
             'indices' => IndexListResource::collection(
                 Index::orderBy('title', 'ASC')->orderBy('id', 'DESC')->get()

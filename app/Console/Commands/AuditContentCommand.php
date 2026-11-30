@@ -2,17 +2,8 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Batch;
-use App\Models\Errata;
-use App\Models\Faq;
-use App\Models\Index;
-use App\Models\Page;
-use App\Models\Scheme;
-use App\Models\Season;
-use App\Models\SeasonPage;
-use App\Models\Section;
-use App\Models\Strategy;
 use App\Services\ContentBuilder\ContentLinter;
+use App\Support\ContentFields;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -25,20 +16,6 @@ class AuditContentCommand extends Command
 
     protected $description = 'Read-only audit of {{tag}} markup across all content (including soft-deleted history)';
 
-    /** @var array<class-string, list<string>> */
-    private const FIELDS = [
-        Page::class => ['content'],
-        Section::class => ['left_column', 'right_column'],
-        Index::class => ['content'],
-        Faq::class => ['title', 'answer'],
-        Errata::class => ['content'],
-        Season::class => ['content'],
-        SeasonPage::class => ['content'],
-        Strategy::class => ['setup', 'rules', 'scoring', 'additional'],
-        Scheme::class => ['prerequisites', 'reveal', 'scoring', 'additional'],
-        Batch::class => ['release_notes'],
-    ];
-
     public function handle(): int
     {
         $export = [];
@@ -46,7 +23,7 @@ class AuditContentCommand extends Command
         $byCode = [];
         $rows = [];
 
-        foreach (self::FIELDS as $modelClass => $fields) {
+        foreach (ContentFields::MARKUP as $modelClass => $fields) {
             $label = class_basename($modelClass);
 
             if ($this->option('only') && strcasecmp($this->option('only'), $label) !== 0) {

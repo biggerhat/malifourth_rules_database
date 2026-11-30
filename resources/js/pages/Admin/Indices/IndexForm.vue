@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import type { LinkableEntity } from '@/types/content';
 import ContentFormShell from '@/components/admin/ContentFormShell.vue';
 import NotesFields from '@/components/admin/NotesFields.vue';
-import { computed, onMounted } from 'vue';
+import { computed, onMounted, PropType } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import { useDraftAutosave } from '@/composables/useDraftAutosave';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -14,42 +15,42 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 
 const props = defineProps({
     index: {
-        type: [Object, Array],
+        type: Object as PropType<any>,
         required: false,
         default() {
             return null;
         },
     },
     index_types: {
-        type: [Object, Array],
+        type: Object as PropType<any>,
         required: false,
         default() {
             return {};
         },
     },
     batches: {
-        type: [Object, Array],
+        type: Object as PropType<{ id: number; title: string }[] | Record<string, any>>,
         required: false,
         default() {
             return {};
         },
     },
     indices: {
-        type: [Object, Array],
+        type: Object as PropType<LinkableEntity[] | Record<string, LinkableEntity>>,
         required: false,
         default() {
             return {};
         },
     },
     pages: {
-        type: [Object, Array],
+        type: Object as PropType<LinkableEntity[] | Record<string, LinkableEntity>>,
         required: false,
         default() {
             return {};
         },
     },
     sections: {
-        type: [Object, Array],
+        type: Object as PropType<LinkableEntity[] | Record<string, LinkableEntity>>,
         required: false,
         default() {
             return {};

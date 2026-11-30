@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onMounted } from 'vue';
+import type { LinkableEntity } from '@/types/content';
+import { onMounted, PropType } from 'vue';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import InputError from '@/components/InputError.vue';
@@ -25,35 +26,35 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 
 const props = defineProps({
     batch: {
-        type: [Object, Array],
+        type: Object as PropType<any>,
         required: false,
         default() {
             return null;
         },
     },
     batchables: {
-        type: [Object, Array],
+        type: Object as PropType<any>,
         required: false,
         default() {
             return null;
         },
     },
     indices: {
-        type: [Object, Array],
+        type: Object as PropType<LinkableEntity[] | Record<string, LinkableEntity>>,
         required: false,
         default() {
             return {};
         },
     },
     pages: {
-        type: [Object, Array],
+        type: Object as PropType<LinkableEntity[] | Record<string, LinkableEntity>>,
         required: false,
         default() {
             return {};
         },
     },
     sections: {
-        type: [Object, Array],
+        type: Object as PropType<LinkableEntity[] | Record<string, LinkableEntity>>,
         required: false,
         default() {
             return {};

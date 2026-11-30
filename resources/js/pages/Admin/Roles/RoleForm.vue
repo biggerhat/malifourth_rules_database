@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted } from 'vue';
+import { onMounted, PropType } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -11,21 +11,21 @@ import { Checkbox } from '@/components/ui/checkbox';
 
 const props = defineProps({
     role: {
-        type: [Object, Array],
+        type: Object as PropType<any>,
         required: false,
         default() {
             return null;
         },
     },
     checked_permissions: {
-        type: [Object, Array],
+        type: Array as PropType<string[]>,
         required: false,
         default() {
             return [];
         },
     },
     permissions: {
-        type: [Object, Array],
+        type: Object as PropType<any>,
         required: false,
         default() {
             return {};

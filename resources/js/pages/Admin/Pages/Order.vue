@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import type { LinkableEntity } from '@/types/content';
 import draggable from 'vuedraggable';
-import { onMounted, ref } from 'vue';
+import { onMounted, ref, PropType } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import Button from '@/components/ui/button/Button.vue';
@@ -11,7 +12,7 @@ import PageContent from '@/components/PageContent.vue';
 
 const props = defineProps({
     pages: {
-        type: [Object, Array],
+        type: Object as PropType<LinkableEntity[] | Record<string, LinkableEntity>>,
         required: false,
         default() {
             return {};

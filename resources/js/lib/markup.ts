@@ -142,7 +142,7 @@ function sameMarks(a: DocMark[] | undefined, b: DocMark[] | undefined): boolean 
 function pushInline(out: Flow[], node: DocNode) {
     const prev = out[out.length - 1];
     if (node.type === 'text' && prev && 'inline' in prev && prev.inline.type === 'text' && sameMarks(prev.inline.marks, node.marks)) {
-        prev.inline.text += node.text;
+        prev.inline.text = (prev.inline.text ?? '') + (node.text ?? '');
         return;
     }
     out.push({ inline: node });
@@ -535,4 +535,27 @@ function serializeTree(children: (TagNode | string)[]): string {
 /** The markup a field will actually be stored as after a round trip (raw newlines and <br> variants become `<br />`). */
 export function canonicalMarkup(markup: string): string {
     return docToMarkup(markupToDoc(markup));
+}
+
+const KNOWN_TAGS = new Set([...Object.keys(SIMPLE_MARKS), ...Object.keys(SLUG_MARKS), ...Object.keys(EMBEDS), ...SYMBOLS, ...STRUCTURE, 'hr']);
+
+/**
+ * Reasons the visual editor could not load this markup without changing its meaning.
+ * Empty means it is safe to edit visually (cosmetic changes such as mark nesting order are fine).
+ */
+export function visualEditingIssues(markup: string | null | undefined): string[] {
+    const source = normalizeBreaks(markup ?? '');
+    const issues: string[] = [];
+
+    for (const match of source.matchAll(TAG_PATTERN)) {
+        if (!KNOWN_TAGS.has(match[2])) issues.push(`Unknown tag ${match[0]}`);
+    }
+
+    const remainder = source.replace(TAG_PATTERN, '');
+    if (remainder.includes('{{') || remainder.includes('}}')) issues.push('Stray or broken {{ }} braces');
+
+    const once = canonicalMarkup(source);
+    if (canonicalMarkup(once) !== once) issues.push('Markup does not convert back to itself');
+
+    return issues;
 }

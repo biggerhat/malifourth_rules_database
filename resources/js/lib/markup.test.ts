@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canonicalMarkup, docToMarkup, markupToDoc } from './markup';
+import { canonicalMarkup, docToMarkup, markupToDoc, visualEditingIssues } from './markup';
 
 const roundTrip = (m: string) => docToMarkup(markupToDoc(m));
 
@@ -90,5 +90,17 @@ describe('markup <-> document', () => {
 
         expect(item.content![0].type).toBe('paragraph');
         expect(item.content![1].type).toBe('bulletList');
+    });
+});
+
+describe('visualEditingIssues', () => {
+    it('accepts ordinary content', () => {
+        expect(visualEditingIssues('{{b}}ok{{/b}} {{crow /}} {{h2}}T{{/h2}}')).toEqual([]);
+        expect(visualEditingIssues('')).toEqual([]);
+    });
+
+    it('flags unknown tags, broken braces and unstable markup', () => {
+        expect(visualEditingIssues('{{wobble}}x{{/wobble}}')[0]).toContain('Unknown tag');
+        expect(visualEditingIssues('a {{{i}}{{/i}}{/b}} b')).toContain('Stray or broken {{ }} braces');
     });
 });

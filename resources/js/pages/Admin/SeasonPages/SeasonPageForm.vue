@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { onMounted } from 'vue';
+import { computed, onMounted } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import { useUnsavedChangesWarning } from '@/composables/useUnsavedChangesWarning';
+import ReviewBanner from '@/components/ReviewBanner.vue';
+import { useDraftAutosave } from '@/composables/useDraftAutosave';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -101,6 +103,24 @@ onMounted(() => {
     form.internal_notes = props.seasonPage?.internal_notes ?? '';
     form.change_notes = props.seasonPage?.published_at ? '' : (props.seasonPage?.approval?.change_notes ?? '');
     form.batch_id = props.seasonPage?.published_at ? null : (props.seasonPage?.batch_id ?? null);
+    autosave.start();
+});
+
+// Local safety net for long edits: offered back if the tab closes before saving.
+const autosave = useDraftAutosave(`seasonPage:${(props.seasonPage as { slug?: string } | null)?.slug ?? 'new'}`, form, [
+    'title',
+    'season_id',
+    'sort_order',
+    'content',
+    'internal_notes',
+    'change_notes',
+]);
+
+const submitSummary = computed(() => {
+    if (form.approve_directly && form.publish_directly) return 'Saved, approved and published immediately.';
+    if (form.approve_directly) return 'Saved and approved. It will be ready to publish.';
+    if (form.publish_directly) return 'Saved and published immediately.';
+    return 'Saved as a draft and sent for review. Reviewers will be notified.';
 });
 
 const { markSubmitting } = useUnsavedChangesWarning(form);
@@ -108,9 +128,9 @@ const { markSubmitting } = useUnsavedChangesWarning(form);
 const submitSeasonPage = () => {
     markSubmitting();
     if (props.seasonPage) {
-        form.post(route('admin.season-pages.update', { seasonPage: props.seasonPage.slug }));
+        form.post(route('admin.season-pages.update', { seasonPage: props.seasonPage.slug }), { onSuccess: () => autosave.clear() });
     } else {
-        form.post(route('admin.season-pages.store'));
+        form.post(route('admin.season-pages.store'), { onSuccess: () => autosave.clear() });
     }
 };
 </script>
@@ -130,6 +150,18 @@ const submitSeasonPage = () => {
             </CardDescription>
         </CardHeader>
         <CardContent>
+            <ReviewBanner :approval="(props.seasonPage as Record<string, any> | null)?.approval" />
+            <div
+                v-if="autosave.available.value"
+                class="mb-4 flex flex-wrap items-center justify-between gap-2 rounded border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-100"
+                role="status"
+            >
+                <span>Unsaved changes from {{ new Date(autosave.available.value.savedAt).toLocaleString() }} were found on this device.</span>
+                <span class="flex gap-2">
+                    <Button type="button" size="sm" @click="autosave.restore()">Restore</Button>
+                    <Button type="button" size="sm" variant="outline" @click="autosave.discard()">Discard</Button>
+                </span>
+            </div>
             <form @submit.prevent>
                 <Tabs default-value="details">
                     <TabsList>
@@ -249,6 +281,7 @@ const submitSeasonPage = () => {
                                         <Switch id="publish-directly" v-model="form.publish_directly" />
                                         <Label for="publish-directly">Publish Directly</Label>
                                     </div>
+                                    <p class="text-sm text-muted-foreground" aria-live="polite">{{ submitSummary }}</p>
                                 </div>
                             </DrawerDescription>
                         </DrawerHeader>

@@ -15,7 +15,10 @@ use App\Models\Page;
 use App\Models\Season;
 use App\Models\Section;
 use App\Services\ContentBuilder\ContentBuilder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Inertia\Response;
+use Inertia\ResponseFactory;
 
 class SeasonAdminController extends Controller
 {
@@ -52,7 +55,7 @@ class SeasonAdminController extends Controller
         ];
     }
 
-    public function index(Request $request): \Inertia\Response|\Inertia\ResponseFactory
+    public function index(Request $request): Response|ResponseFactory
     {
         return inertia('Admin/Seasons/Index', [
             'seasons' => Season::with('approval', 'batch')
@@ -62,7 +65,7 @@ class SeasonAdminController extends Controller
         ]);
     }
 
-    public function create(Request $request): \Inertia\Response|\Inertia\ResponseFactory
+    public function create(Request $request): Response|ResponseFactory
     {
         return inertia('Admin/Seasons/SeasonForm', [
             'batches' => Batch::unpublished()->orderBy('id', 'desc')->get(),
@@ -78,10 +81,10 @@ class SeasonAdminController extends Controller
         ]);
     }
 
-    public function edit(Request $request, Season $season): \Inertia\Response|\Inertia\ResponseFactory
+    public function edit(Request $request, Season $season): Response|ResponseFactory
     {
         return inertia('Admin/Seasons/SeasonForm', [
-            'season' => $season->loadMissing('approval'),
+            'season' => $season->loadMissing('approval.rejectedBy'),
             'batches' => Batch::unpublished()->orderBy('id', 'desc')->get(),
             'indices' => IndexListResource::collection(
                 Index::orderBy('title', 'ASC')->orderBy('id', 'DESC')->get()
@@ -95,21 +98,21 @@ class SeasonAdminController extends Controller
         ]);
     }
 
-    public function store(Request $request): \Illuminate\Http\RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
         $season = $this->validateAndSave($request);
 
         return to_route('admin.seasons.index')->withMessage($season->title.' created successfully!');
     }
 
-    public function update(Request $request, Season $season): \Illuminate\Http\RedirectResponse
+    public function update(Request $request, Season $season): RedirectResponse
     {
         $season = $this->validateAndSave($request, $season);
 
         return to_route('admin.seasons.index')->withMessage($season->title.' updated successfully!');
     }
 
-    public function delete(Request $request, Season $season): \Illuminate\Http\RedirectResponse
+    public function delete(Request $request, Season $season): RedirectResponse
     {
         $name = $season->title;
 
@@ -118,7 +121,7 @@ class SeasonAdminController extends Controller
         return to_route('admin.seasons.index')->withMessage($name.' has been deleted.');
     }
 
-    public function publish(Request $request, Season $season): \Illuminate\Http\RedirectResponse
+    public function publish(Request $request, Season $season): RedirectResponse
     {
         try {
             $season->publish($request->user());
@@ -129,7 +132,7 @@ class SeasonAdminController extends Controller
         return to_route('admin.seasons.index')->withMessage($season->title.' has been published!');
     }
 
-    public function bulkApprove(Request $request): \Illuminate\Http\RedirectResponse
+    public function bulkApprove(Request $request): RedirectResponse
     {
         $validated = $request->validate(['ids' => ['required', 'array'], 'ids.*' => ['integer']]);
         $items = Season::with('approval')->whereIn('id', $validated['ids'])->get();
@@ -148,7 +151,7 @@ class SeasonAdminController extends Controller
         return redirect()->back()->withMessage("{$count} season(s) approved.");
     }
 
-    public function bulkPublish(Request $request): \Illuminate\Http\RedirectResponse
+    public function bulkPublish(Request $request): RedirectResponse
     {
         $validated = $request->validate(['ids' => ['required', 'array'], 'ids.*' => ['integer']]);
         $items = Season::with('approval')->whereIn('id', $validated['ids'])->get();
@@ -172,7 +175,7 @@ class SeasonAdminController extends Controller
         return redirect()->back()->withMessage($message);
     }
 
-    public function bulkDelete(Request $request): \Illuminate\Http\RedirectResponse
+    public function bulkDelete(Request $request): RedirectResponse
     {
         $validated = $request->validate(['ids' => ['required', 'array'], 'ids.*' => ['integer']]);
         $count = Season::whereIn('id', $validated['ids'])->whereNull('published_at')->delete();

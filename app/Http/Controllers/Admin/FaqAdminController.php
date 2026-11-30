@@ -16,8 +16,11 @@ use App\Models\Index;
 use App\Models\Page;
 use App\Models\Section;
 use App\Services\ContentBuilder\ContentBuilder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Inertia\Response;
+use Inertia\ResponseFactory;
 
 class FaqAdminController extends Controller
 {
@@ -60,7 +63,7 @@ class FaqAdminController extends Controller
         ];
     }
 
-    public function index(Request $request): \Inertia\Response|\Inertia\ResponseFactory
+    public function index(Request $request): Response|ResponseFactory
     {
         return inertia('Admin/Faqs/Index', [
             'faqs' => Faq::with('approval', 'batch')
@@ -70,7 +73,7 @@ class FaqAdminController extends Controller
         ]);
     }
 
-    public function create(Request $request): \Inertia\Response|\Inertia\ResponseFactory
+    public function create(Request $request): Response|ResponseFactory
     {
         return inertia('Admin/Faqs/FaqForm', [
             'faq_categories' => FaqCategoryEnum::toSelectOptions(),
@@ -90,10 +93,10 @@ class FaqAdminController extends Controller
         ]);
     }
 
-    public function edit(Request $request, Faq $faq): \Inertia\Response|\Inertia\ResponseFactory
+    public function edit(Request $request, Faq $faq): Response|ResponseFactory
     {
         return inertia('Admin/Faqs/FaqForm', [
-            'faq' => $faq->loadMissing('approval'),
+            'faq' => $faq->loadMissing('approval.rejectedBy'),
             'faq_categories' => FaqCategoryEnum::toSelectOptions(),
             'batches' => Batch::unpublished()->orderBy('id', 'desc')->get(),
             'indices' => IndexListResource::collection(
@@ -111,21 +114,21 @@ class FaqAdminController extends Controller
         ]);
     }
 
-    public function store(Request $request): \Illuminate\Http\RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
         $faq = $this->validateAndSave($request);
 
         return to_route('admin.faqs.index')->withMessage($faq->title.' created successfully!');
     }
 
-    public function update(Request $request, Faq $faq): \Illuminate\Http\RedirectResponse
+    public function update(Request $request, Faq $faq): RedirectResponse
     {
         $faq = $this->validateAndSave($request, $faq);
 
         return to_route('admin.faqs.index')->withMessage($faq->title.' updated successfully!');
     }
 
-    public function delete(Request $request, Faq $faq): \Illuminate\Http\RedirectResponse
+    public function delete(Request $request, Faq $faq): RedirectResponse
     {
         $name = $faq->title;
 
@@ -134,7 +137,7 @@ class FaqAdminController extends Controller
         return to_route('admin.faqs.index')->withMessage($name.' has been deleted.');
     }
 
-    public function publish(Request $request, Faq $faq): \Illuminate\Http\RedirectResponse
+    public function publish(Request $request, Faq $faq): RedirectResponse
     {
         try {
             $faq->publish($request->user());
@@ -145,7 +148,7 @@ class FaqAdminController extends Controller
         return to_route('admin.faqs.index')->withMessage($faq->title.' has been published!');
     }
 
-    public function bulkApprove(Request $request): \Illuminate\Http\RedirectResponse
+    public function bulkApprove(Request $request): RedirectResponse
     {
         $validated = $request->validate(['ids' => ['required', 'array'], 'ids.*' => ['integer']]);
         $items = Faq::with('approval')->whereIn('id', $validated['ids'])->get();
@@ -164,7 +167,7 @@ class FaqAdminController extends Controller
         return redirect()->back()->withMessage("{$count} FAQ(s) approved.");
     }
 
-    public function bulkPublish(Request $request): \Illuminate\Http\RedirectResponse
+    public function bulkPublish(Request $request): RedirectResponse
     {
         $validated = $request->validate(['ids' => ['required', 'array'], 'ids.*' => ['integer']]);
         $items = Faq::with('approval')->whereIn('id', $validated['ids'])->get();
@@ -188,7 +191,7 @@ class FaqAdminController extends Controller
         return redirect()->back()->withMessage($message);
     }
 
-    public function bulkDelete(Request $request): \Illuminate\Http\RedirectResponse
+    public function bulkDelete(Request $request): RedirectResponse
     {
         $validated = $request->validate(['ids' => ['required', 'array'], 'ids.*' => ['integer']]);
         $count = Faq::whereIn('id', $validated['ids'])->delete();

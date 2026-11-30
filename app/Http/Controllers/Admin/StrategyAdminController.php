@@ -20,9 +20,12 @@ use App\Models\Season;
 use App\Models\Section;
 use App\Models\Strategy;
 use App\Services\ContentBuilder\ContentBuilder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Inertia\Response;
+use Inertia\ResponseFactory;
 use Str;
 
 class StrategyAdminController extends Controller
@@ -69,7 +72,7 @@ class StrategyAdminController extends Controller
         ];
     }
 
-    public function index(Request $request): \Inertia\Response|\Inertia\ResponseFactory
+    public function index(Request $request): Response|ResponseFactory
     {
         return inertia('Admin/Strategies/Index', [
             'strategies' => Strategy::with('approval', 'batch', 'season')
@@ -79,7 +82,7 @@ class StrategyAdminController extends Controller
         ]);
     }
 
-    public function create(Request $request): \Inertia\Response|\Inertia\ResponseFactory
+    public function create(Request $request): Response|ResponseFactory
     {
         return inertia('Admin/Strategies/StrategyForm', [
             'suit_options' => SuitEnum::toSelectOptions(),
@@ -102,10 +105,10 @@ class StrategyAdminController extends Controller
         ]);
     }
 
-    public function edit(Request $request, Strategy $strategy): \Inertia\Response|\Inertia\ResponseFactory
+    public function edit(Request $request, Strategy $strategy): Response|ResponseFactory
     {
         return inertia('Admin/Strategies/StrategyForm', [
-            'strategy' => $strategy->loadMissing('approval'),
+            'strategy' => $strategy->loadMissing('approval.rejectedBy'),
             'suit_options' => SuitEnum::toSelectOptions(),
             'batches' => Batch::unpublished()->orderBy('id', 'desc')->get(),
             'seasons' => SeasonListResource::collection(
@@ -126,21 +129,21 @@ class StrategyAdminController extends Controller
         ]);
     }
 
-    public function store(Request $request): \Illuminate\Http\RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
         $strategy = $this->validateAndSave($request);
 
         return to_route('admin.strategies.index')->withMessage($strategy->title.' created successfully!');
     }
 
-    public function update(Request $request, Strategy $strategy): \Illuminate\Http\RedirectResponse
+    public function update(Request $request, Strategy $strategy): RedirectResponse
     {
         $strategy = $this->validateAndSave($request, $strategy);
 
         return to_route('admin.strategies.index')->withMessage($strategy->title.' updated successfully!');
     }
 
-    public function delete(Request $request, Strategy $strategy): \Illuminate\Http\RedirectResponse
+    public function delete(Request $request, Strategy $strategy): RedirectResponse
     {
         $name = $strategy->title;
 
@@ -149,7 +152,7 @@ class StrategyAdminController extends Controller
         return to_route('admin.strategies.index')->withMessage($name.' has been deleted.');
     }
 
-    public function publish(Request $request, Strategy $strategy): \Illuminate\Http\RedirectResponse
+    public function publish(Request $request, Strategy $strategy): RedirectResponse
     {
         try {
             $strategy->publish($request->user());
@@ -160,7 +163,7 @@ class StrategyAdminController extends Controller
         return to_route('admin.strategies.index')->withMessage($strategy->title.' has been published!');
     }
 
-    public function bulkApprove(Request $request): \Illuminate\Http\RedirectResponse
+    public function bulkApprove(Request $request): RedirectResponse
     {
         $validated = $request->validate(['ids' => ['required', 'array'], 'ids.*' => ['integer']]);
         $items = Strategy::with('approval')->whereIn('id', $validated['ids'])->get();
@@ -179,7 +182,7 @@ class StrategyAdminController extends Controller
         return redirect()->back()->withMessage("{$count} strategy(ies) approved.");
     }
 
-    public function bulkPublish(Request $request): \Illuminate\Http\RedirectResponse
+    public function bulkPublish(Request $request): RedirectResponse
     {
         $validated = $request->validate(['ids' => ['required', 'array'], 'ids.*' => ['integer']]);
         $items = Strategy::with('approval')->whereIn('id', $validated['ids'])->get();
@@ -203,7 +206,7 @@ class StrategyAdminController extends Controller
         return redirect()->back()->withMessage($message);
     }
 
-    public function bulkDelete(Request $request): \Illuminate\Http\RedirectResponse
+    public function bulkDelete(Request $request): RedirectResponse
     {
         $validated = $request->validate(['ids' => ['required', 'array'], 'ids.*' => ['integer']]);
         $count = Strategy::whereIn('id', $validated['ids'])->whereNull('published_at')->delete();

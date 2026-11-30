@@ -13,7 +13,10 @@ use App\Models\Index;
 use App\Models\Page;
 use App\Models\Section;
 use App\Services\ContentBuilder\ContentBuilder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Inertia\Response;
+use Inertia\ResponseFactory;
 
 class SectionAdminController extends Controller
 {
@@ -54,7 +57,7 @@ class SectionAdminController extends Controller
         ];
     }
 
-    public function index(Request $request): \Inertia\Response|\Inertia\ResponseFactory
+    public function index(Request $request): Response|ResponseFactory
     {
         return inertia('Admin/Sections/Index', [
             'sections' => Section::with('approval', 'batch')
@@ -64,7 +67,7 @@ class SectionAdminController extends Controller
         ]);
     }
 
-    public function create(Request $request): \Inertia\Response|\Inertia\ResponseFactory
+    public function create(Request $request): Response|ResponseFactory
     {
         return inertia('Admin/Sections/SectionForm', [
             'batches' => Batch::unpublished()->orderBy('id', 'desc')->get(),
@@ -80,10 +83,10 @@ class SectionAdminController extends Controller
         ]);
     }
 
-    public function edit(Request $request, Section $section): \Inertia\Response|\Inertia\ResponseFactory
+    public function edit(Request $request, Section $section): Response|ResponseFactory
     {
         return inertia('Admin/Sections/SectionForm', [
-            'section' => $section->loadMissing('approval'),
+            'section' => $section->loadMissing('approval.rejectedBy'),
             'batches' => Batch::unpublished()->orderBy('id', 'desc')->get(),
             'indices' => IndexListResource::collection(
                 Index::orderBy('title', 'ASC')->orderBy('id', 'DESC')->get()
@@ -97,21 +100,21 @@ class SectionAdminController extends Controller
         ]);
     }
 
-    public function store(Request $request): \Illuminate\Http\RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
         $section = $this->validateAndSave($request);
 
         return to_route('admin.sections.index')->withMessage($section->title.' created successfully!');
     }
 
-    public function update(Request $request, Section $section): \Illuminate\Http\RedirectResponse
+    public function update(Request $request, Section $section): RedirectResponse
     {
         $section = $this->validateAndSave($request, $section);
 
         return to_route('admin.sections.index')->withMessage($section->title.' updated successfully!');
     }
 
-    public function delete(Request $request, Section $section): \Illuminate\Http\RedirectResponse
+    public function delete(Request $request, Section $section): RedirectResponse
     {
         $name = $section->title;
 
@@ -120,7 +123,7 @@ class SectionAdminController extends Controller
         return to_route('admin.sections.index')->withMessage($name.' has been deleted.');
     }
 
-    public function publish(Request $request, Section $section): \Illuminate\Http\RedirectResponse
+    public function publish(Request $request, Section $section): RedirectResponse
     {
         try {
             $section->publish($request->user());
@@ -131,7 +134,7 @@ class SectionAdminController extends Controller
         return to_route('admin.sections.index')->withMessage($section->title.' has been published!');
     }
 
-    public function bulkApprove(Request $request): \Illuminate\Http\RedirectResponse
+    public function bulkApprove(Request $request): RedirectResponse
     {
         $validated = $request->validate(['ids' => ['required', 'array'], 'ids.*' => ['integer']]);
         $items = Section::with('approval')->whereIn('id', $validated['ids'])->get();
@@ -150,7 +153,7 @@ class SectionAdminController extends Controller
         return redirect()->back()->withMessage("{$count} section(s) approved.");
     }
 
-    public function bulkPublish(Request $request): \Illuminate\Http\RedirectResponse
+    public function bulkPublish(Request $request): RedirectResponse
     {
         $validated = $request->validate(['ids' => ['required', 'array'], 'ids.*' => ['integer']]);
         $items = Section::with('approval')->whereIn('id', $validated['ids'])->get();
@@ -174,7 +177,7 @@ class SectionAdminController extends Controller
         return redirect()->back()->withMessage($message);
     }
 
-    public function bulkDelete(Request $request): \Illuminate\Http\RedirectResponse
+    public function bulkDelete(Request $request): RedirectResponse
     {
         $validated = $request->validate(['ids' => ['required', 'array'], 'ids.*' => ['integer']]);
         $count = Section::whereIn('id', $validated['ids'])->whereNull('published_at')->delete();

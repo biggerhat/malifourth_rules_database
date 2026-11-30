@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import { useUnsavedChangesWarning } from '@/composables/useUnsavedChangesWarning';
+import ReviewBanner from '@/components/ReviewBanner.vue';
 import axios from 'axios';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -132,6 +133,13 @@ const fetchPreviewData = () => {
 
 const { markSubmitting } = useUnsavedChangesWarning(form);
 
+const submitSummary = computed(() => {
+    if (form.approve_directly && form.publish_directly) return 'Saved, approved and published immediately.';
+    if (form.approve_directly) return 'Saved and approved. It will be ready to publish.';
+    if (form.publish_directly) return 'Saved and published immediately.';
+    return 'Saved as a draft and sent for review. Reviewers will be notified.';
+});
+
 const submitCardErrata = () => {
     markSubmitting();
     if (props.cardErrata) {
@@ -157,6 +165,7 @@ const submitCardErrata = () => {
             </CardDescription>
         </CardHeader>
         <CardContent>
+            <ReviewBanner :approval="(props.cardErrata as Record<string, any> | null)?.approval" />
             <form @submit.prevent>
                 <Tabs default-value="details">
                     <TabsList>
@@ -332,6 +341,7 @@ const submitCardErrata = () => {
                                         <Switch id="publish-directly" v-model="form.publish_directly" />
                                         <Label for="publish-directly">Publish Directly</Label>
                                     </div>
+                                    <p class="text-sm text-muted-foreground" aria-live="polite">{{ submitSummary }}</p>
                                 </div>
                             </DrawerDescription>
                         </DrawerHeader>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted } from 'vue';
+import { computed, onMounted } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import { useUnsavedChangesWarning } from '@/composables/useUnsavedChangesWarning';
 import { Button } from '@/components/ui/button';
@@ -23,6 +23,8 @@ import {
 } from '@/components/ui/drawer';
 import { Switch } from '@/components/ui/switch';
 import { RichContentEditor } from '@/components/editor';
+import ReviewBanner from '@/components/ReviewBanner.vue';
+import { useDraftAutosave } from '@/composables/useDraftAutosave';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 
 const props = defineProps({
@@ -85,6 +87,23 @@ onMounted(() => {
     form.internal_notes = props.page?.internal_notes ?? '';
     form.change_notes = props.page?.published_at ? '' : (props.page?.approval?.change_notes ?? '');
     form.batch_id = props.page?.published_at ? null : (props.page?.batch_id ?? null);
+    autosave.start();
+});
+
+// Local safety net for long edits: offered back if the tab closes before saving.
+const autosave = useDraftAutosave(`page:${props.page?.slug ?? 'new'}`, form, [
+    'title',
+    'content',
+    'book_page_numbers',
+    'internal_notes',
+    'change_notes',
+]);
+
+const submitSummary = computed(() => {
+    if (form.approve_directly && form.publish_directly) return 'Saved, approved and published immediately.';
+    if (form.approve_directly) return 'Saved and approved. It will be ready to publish.';
+    if (form.publish_directly) return 'Saved and published immediately.';
+    return 'Saved as a draft and sent for review. People who can approve pages will be notified.';
 });
 
 const { markSubmitting } = useUnsavedChangesWarning(form);
@@ -92,9 +111,9 @@ const { markSubmitting } = useUnsavedChangesWarning(form);
 const submitPage = () => {
     markSubmitting();
     if (props.page) {
-        form.post(route('admin.pages.update', { page: props.page.slug }));
+        form.post(route('admin.pages.update', { page: props.page.slug }), { onSuccess: () => autosave.clear() });
     } else {
-        form.post(route('admin.pages.store'));
+        form.post(route('admin.pages.store'), { onSuccess: () => autosave.clear() });
     }
 };
 </script>
@@ -114,6 +133,18 @@ const submitPage = () => {
             </CardDescription>
         </CardHeader>
         <CardContent>
+            <ReviewBanner :approval="props.page?.approval" />
+            <div
+                v-if="autosave.available.value"
+                class="mb-4 flex flex-wrap items-center justify-between gap-2 rounded border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-100"
+                role="status"
+            >
+                <span>Unsaved changes from {{ new Date(autosave.available.value.savedAt).toLocaleString() }} were found on this device.</span>
+                <span class="flex gap-2">
+                    <Button type="button" size="sm" @click="autosave.restore()">Restore</Button>
+                    <Button type="button" size="sm" variant="outline" @click="autosave.discard()">Discard</Button>
+                </span>
+            </div>
             <form @submit.prevent>
                 <Tabs default-value="details">
                     <TabsList>
@@ -211,6 +242,7 @@ const submitPage = () => {
                                         <Switch id="publish-directly" v-model="form.publish_directly" />
                                         <Label for="publish-directly">Publish Directly</Label>
                                     </div>
+                                    <p class="text-sm text-muted-foreground" aria-live="polite">{{ submitSummary }}</p>
                                 </div>
                             </DrawerDescription>
                         </DrawerHeader>

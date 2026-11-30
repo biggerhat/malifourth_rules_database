@@ -17,8 +17,11 @@ const handleLogout = () => {
 
 defineProps<Props>();
 
-const page = usePage<{ workflow?: { review: number; unread: number } | null }>();
-const workflowCount = computed(() => (page.props.workflow?.review ?? 0) + (page.props.workflow?.unread ?? 0));
+const page = usePage();
+const workflowCount = computed(() => {
+    const workflow = page.props.workflow as { review: number; unread: number } | null | undefined;
+    return (workflow?.review ?? 0) + (workflow?.unread ?? 0);
+});
 </script>
 
 <template>

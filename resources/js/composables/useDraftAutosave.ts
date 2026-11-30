@@ -11,7 +11,8 @@ interface Draft {
  *
  * `form` is any reactive object holding the fields; only `fields` are stored.
  */
-export function useDraftAutosave(key: string, form: Record<string, unknown>, fields: string[], delay = 800) {
+export function useDraftAutosave(key: string, formState: object, fields: string[], delay = 800) {
+    const form = formState as Record<string, unknown>;
     const storageKey = `draft:${key}`;
     const available: Ref<Draft | null> = ref(null);
     let timer: ReturnType<typeof setTimeout> | undefined;

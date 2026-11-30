@@ -42,3 +42,11 @@ export interface WorkflowNotification {
     read_at: string | null;
     created_at: string;
 }
+
+/** One field's readable-text difference between an older published version and the current one. */
+export interface VersionChange {
+    key: string;
+    label: string;
+    before: string;
+    after: string;
+}

@@ -115,6 +115,24 @@ class ContentBuilder
         return trim($text);
     }
 
+    /**
+     * Plain text for reading and diffing: tags removed, symbols spelled out, and line/paragraph/list
+     * boundaries kept as newlines (unlike toSearchable/toPlainText, which flatten everything to one line).
+     */
+    public static function toReadableText(string $content): string
+    {
+        $text = str_replace(['<br />', '<br/>', '<br>', "\r\n", "\r"], ["\n", "\n", "\n", "\n", "\n"], $content);
+        // A run of structural tags (e.g. "{{/li}}{{li}}") is one boundary.
+        $text = preg_replace('/(?:\{\{\/?(?:'.implode('|', self::STRUCTURE_TAGS).')\}\})+/', "\n", $text);
+        $text = self::removeInlineTags($text);
+        $text = preg_replace('/\{\{.*?\}\}/', '', $text);
+        $text = strip_tags($text);
+        $text = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $text = preg_replace('/[ \t]*\n[ \t]*/', "\n", preg_replace('/[ \t]+/', ' ', $text));
+
+        return trim(preg_replace('/\n{3,}/', "\n\n", $text));
+    }
+
     public static function toPlainText(string $content): string
     {
         $text = preg_replace('/\{\{.*?\}\}/', '', self::separateStructure($content));

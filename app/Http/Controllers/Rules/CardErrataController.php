@@ -6,6 +6,7 @@ use App\Enums\FactionEnum;
 use App\Http\Controllers\Controller;
 use App\Models\CardErrata;
 use App\Services\ContentBuilder\ContentBuilder;
+use App\Support\VersionDiff;
 use Illuminate\Http\Request;
 
 class CardErrataController extends Controller
@@ -70,6 +71,7 @@ class CardErrataController extends Controller
 
         return $this->renderCard($cardErrata, [
             'viewing_old_version' => true,
+            'changes' => VersionDiff::between($cardErrata, $currentVersion),
             'current_version_url' => route('errata.cards.view', $currentVersion->slug),
         ]);
     }

@@ -179,3 +179,9 @@ it('keeps list items and headings apart in searchable and plain text', function 
     expect(ContentBuilder::toSearchable($content))->toBe('Title one two')
         ->and(ContentBuilder::toPlainText($content))->toBe('Title one two');
 });
+
+it('produces readable text that keeps line, paragraph and list boundaries', function () {
+    $content = '{{h2}}Title{{/h2}}Line one<br />line two<br /><br />Gain {{crow /}} &amp; {{b}}bold{{/b}}{{ul}}{{li}}One{{/li}}{{li}}Two{{/li}}{{/ul}}{{section=x /}}';
+
+    expect(ContentBuilder::toReadableText($content))->toBe("Title\nLine one\nline two\n\nGain [crow] & bold\nOne\nTwo");
+});

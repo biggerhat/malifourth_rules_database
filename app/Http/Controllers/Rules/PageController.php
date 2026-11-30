@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Page;
 use App\Services\ContentBuilder\ContentBuilder;
 use App\Services\ContentReferencesService;
+use App\Support\VersionDiff;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
@@ -53,6 +54,7 @@ class PageController extends Controller
 
         return $this->renderPage($page, [
             'viewing_old_version' => true,
+            'changes' => VersionDiff::between($page, $currentVersion),
             'current_version_url' => route('rules.page.view', $currentVersion->slug),
         ]);
     }

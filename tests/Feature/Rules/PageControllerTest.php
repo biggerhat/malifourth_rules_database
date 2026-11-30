@@ -57,7 +57,11 @@ it('shows a superseded version on the history route without exposing it on the l
 
     $historyResponse = $this->get(route('rules.page.history', $original->slug));
     $historyResponse->assertOk();
-    $historyResponse->assertInertia(fn ($page) => $page->where('viewing_old_version', true));
+    $historyResponse->assertInertia(fn ($page) => $page
+        ->where('viewing_old_version', true)
+        ->where('changes.0.key', 'content')
+        ->where('changes.0.before', 'Old rules text')
+        ->where('changes.0.after', 'New rules text'));
 
     $this->get(route('rules.page.view', $newest))->assertOk();
 });

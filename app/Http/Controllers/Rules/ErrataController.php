@@ -7,6 +7,7 @@ use App\Models\Batch;
 use App\Models\Errata;
 use App\Services\ContentBuilder\ContentBuilder;
 use App\Services\ContentReferencesService;
+use App\Support\VersionDiff;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -112,6 +113,7 @@ class ErrataController extends Controller
 
         return $this->renderErrata($errata, [
             'viewing_old_version' => true,
+            'changes' => VersionDiff::between($errata, $currentVersion),
             'current_version_url' => route('errata.view', $currentVersion->slug),
         ]);
     }

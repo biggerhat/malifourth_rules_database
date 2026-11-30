@@ -24,7 +24,7 @@ import {
 import { Switch } from '@/components/ui/switch';
 import axios from 'axios';
 import sectionView from '@/pages/Rules/SectionView.vue';
-import DraggableContent from '@/components/DraggableContent.vue';
+import { RichContentEditor } from '@/components/editor';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 
 const props = defineProps({
@@ -116,37 +116,6 @@ const fetchViewData = () => {
         });
 };
 
-onMounted(() => {
-    fetchViewData();
-});
-
-const leftColumnUpdate = (newOrder) => {
-    form.left_column = newOrder;
-};
-
-const leftColumnNewContent = (content) => {
-    form.left_column = content;
-    fetchViewData();
-};
-
-const rightColumnUpdate = (newOrder) => {
-    form.right_column = newOrder;
-};
-
-const rightColumnNewContent = (content) => {
-    form.right_column = content;
-    fetchViewData();
-};
-
-const changeNotesUpdate = (newOrder) => {
-    form.change_notes = newOrder;
-};
-
-const changeNotesNewContent = (content) => {
-    form.change_notes = content;
-    fetchViewData();
-};
-
 const replaceBrWithNewline = (text) => {
     return text.replace(/<br\s*\/?>/gi, '\n');
 };
@@ -198,32 +167,24 @@ const replaceBrWithNewline = (text) => {
                                 <div class="grid grid-cols-1 gap-1 lg:grid-cols-2">
                                     <div>
                                         <div class="flex flex-col space-y-1.5">
-                                            <DraggableContent
-                                                v-if="viewData"
-                                                @update:content-order="leftColumnUpdate"
-                                                @update:new-content="leftColumnNewContent"
-                                                :content="viewData.left_column ?? []"
+                                            <RichContentEditor
+                                                v-model="form.left_column"
                                                 label="Left Column"
                                                 :indices="props.indices"
                                                 :sections="props.sections"
                                                 :pages="props.pages"
-                                                :key="viewData.left_column"
                                             />
                                             <InputError :message="form.errors.left_column" />
                                         </div>
                                     </div>
                                     <div>
                                         <div class="flex flex-col space-y-1.5">
-                                            <DraggableContent
-                                                v-if="viewData"
-                                                @update:content-order="rightColumnUpdate"
-                                                @update:new-content="rightColumnNewContent"
-                                                :content="viewData.right_column ?? []"
+                                            <RichContentEditor
+                                                v-model="form.right_column"
                                                 label="Right Column"
                                                 :indices="props.indices"
                                                 :sections="props.sections"
                                                 :pages="props.pages"
-                                                :key="viewData.right_column"
                                             />
                                             <InputError :message="form.errors.right_column" />
                                         </div>
@@ -238,16 +199,13 @@ const replaceBrWithNewline = (text) => {
                                 class="flex flex-col space-y-1.5"
                                 v-if="(props.section && props.section?.published_at) || props.section?.approval?.change_notes"
                             >
-                                <DraggableContent
-                                    v-if="viewData"
-                                    @update:content-order="changeNotesUpdate"
-                                    @update:new-content="changeNotesNewContent"
-                                    :content="viewData.change_notes ?? []"
+                                <RichContentEditor
+                                    v-model="form.change_notes"
                                     label="Change Notes"
+                                    compact
                                     :indices="props.indices"
                                     :sections="props.sections"
                                     :pages="props.pages"
-                                    :key="viewData.change_notes"
                                 />
                                 <InputError :message="form.errors.change_notes" />
                             </div>

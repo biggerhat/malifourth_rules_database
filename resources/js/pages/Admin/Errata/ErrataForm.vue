@@ -23,7 +23,7 @@ import { CircleX, Eye } from 'lucide-vue-next';
 import { Textarea } from '@/components/ui/textarea';
 import { hasPermission } from '@/composables/hasPermission';
 import axios from 'axios';
-import DraggableContent from '@/components/DraggableContent.vue';
+import { RichContentEditor } from '@/components/editor';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import ErrataView from '@/pages/Errata/ErrataView.vue';
 
@@ -92,7 +92,6 @@ onMounted(() => {
     form.internal_notes = props.errata?.internal_notes ?? '';
     form.change_notes = props.errata?.published_at ? '' : (props.errata?.approval?.change_notes ?? '');
     form.batch_id = props.errata?.published_at ? null : (props.errata?.batch_id ?? null);
-    fetchViewData();
 });
 
 const { markSubmitting } = useUnsavedChangesWarning(form);
@@ -118,21 +117,6 @@ const fetchViewData = () => {
         .then((response) => {
             viewData.value = JSON.parse(JSON.stringify(response.data));
         });
-};
-
-const contentUpdate = (newOrder) => {
-    form.content = newOrder;
-};
-const contentNewContent = (content) => {
-    form.content = content;
-    fetchViewData();
-};
-const changeNotesUpdate = (newOrder) => {
-    form.change_notes = newOrder;
-};
-const changeNotesNewContent = (content) => {
-    form.change_notes = content;
-    fetchViewData();
 };
 
 const previewData = computed(() => ({
@@ -188,16 +172,12 @@ const previewData = computed(() => ({
                     <TabsContent value="content" force-mount class="data-[state=inactive]:hidden">
                         <div class="grid w-full items-center gap-4 pt-4">
                             <div class="flex flex-col space-y-1.5">
-                                <DraggableContent
-                                    v-if="viewData"
-                                    @update:content-order="contentUpdate"
-                                    @update:new-content="contentNewContent"
-                                    :content="viewData.content ?? []"
+                                <RichContentEditor
+                                    v-model="form.content"
                                     label="Content"
                                     :indices="props.indices"
                                     :sections="props.sections"
                                     :pages="props.pages"
-                                    :key="viewData.content"
                                 />
                                 <InputError :message="form.errors.content" />
                             </div>
@@ -209,16 +189,13 @@ const previewData = computed(() => ({
                                 class="flex flex-col space-y-1.5"
                                 v-if="(props.errata && props.errata?.published_at) || props.errata?.approval?.change_notes"
                             >
-                                <DraggableContent
-                                    v-if="viewData"
-                                    @update:content-order="changeNotesUpdate"
-                                    @update:new-content="changeNotesNewContent"
-                                    :content="viewData.change_notes ?? []"
+                                <RichContentEditor
+                                    v-model="form.change_notes"
                                     label="Change Notes"
+                                    compact
                                     :indices="props.indices"
                                     :sections="props.sections"
                                     :pages="props.pages"
-                                    :key="viewData.change_notes"
                                 />
                                 <InputError :message="form.errors.change_notes" />
                             </div>

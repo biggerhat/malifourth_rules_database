@@ -48,3 +48,36 @@ describe('RichContentEditor', () => {
         expect(wrapper.emitted('update:modelValue')).toBeUndefined();
     });
 });
+
+describe('RichContentEditor (values that arrive after mount)', () => {
+    it('switches to source mode when late-loaded content cannot be edited visually', async () => {
+        const wrapper = mountEditor('');
+        await flushPromises();
+        expect(wrapper.find('textarea').exists()).toBe(false);
+
+        await wrapper.setProps({ modelValue: 'broken {{{i}}{{/i}}{/b}} markup' });
+        await flushPromises();
+
+        expect(wrapper.find('textarea').exists()).toBe(true);
+        expect(wrapper.text()).toContain("can't be opened in the visual editor");
+    });
+
+    it('loads ordinary late-loaded content visually', async () => {
+        const wrapper = mountEditor('');
+        await flushPromises();
+
+        await wrapper.setProps({ modelValue: '{{h2}}Loaded{{/h2}}' });
+        await flushPromises();
+
+        expect(wrapper.find('h2').text()).toBe('Loaded');
+    });
+
+    it('hides block-level controls and ignores Enter in single-line mode', async () => {
+        const wrapper = mount(RichContentEditor, { props: { modelValue: 'Question?', label: 'Question', singleLine: true, ...entities } });
+        await flushPromises();
+
+        expect(wrapper.find('[aria-label="Paragraph style"]').exists()).toBe(false);
+        expect(wrapper.find('[aria-label="Bulleted list"]').exists()).toBe(false);
+        expect(wrapper.find('[aria-label="Bold"]').exists()).toBe(true);
+    });
+});

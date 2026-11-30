@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { onMounted } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import { useUnsavedChangesWarning } from '@/composables/useUnsavedChangesWarning';
 import { Button } from '@/components/ui/button';
@@ -22,8 +22,7 @@ import InputError from '@/components/InputError.vue';
 import { CircleX } from 'lucide-vue-next';
 import { Textarea } from '@/components/ui/textarea';
 import { hasPermission } from '@/composables/hasPermission';
-import axios from 'axios';
-import DraggableContent from '@/components/DraggableContent.vue';
+import { RichContentEditor } from '@/components/editor';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 
 const props = defineProps({
@@ -124,7 +123,6 @@ onMounted(() => {
     form.internal_notes = props.scheme?.internal_notes ?? '';
     form.change_notes = props.scheme?.published_at ? '' : (props.scheme?.approval?.change_notes ?? '');
     form.batch_id = props.scheme?.published_at ? null : (props.scheme?.batch_id ?? null);
-    fetchViewData();
 });
 
 const { markSubmitting } = useUnsavedChangesWarning(form);
@@ -136,59 +134,6 @@ const submitScheme = () => {
     } else {
         form.post(route('admin.schemes.store'));
     }
-};
-
-const viewData = ref(null);
-
-const fetchViewData = () => {
-    axios
-        .post(route('admin.schemes.preview'), {
-            title: form.title,
-            prerequisites: form.prerequisites,
-            reveal: form.reveal,
-            scoring: form.scoring,
-            additional: form.additional,
-            change_notes: form.change_notes,
-        })
-        .then((response) => {
-            viewData.value = JSON.parse(JSON.stringify(response.data));
-        });
-};
-
-const prerequisitesUpdate = (newOrder) => {
-    form.prerequisites = newOrder;
-};
-const prerequisitesNewContent = (content) => {
-    form.prerequisites = content;
-    fetchViewData();
-};
-const revealUpdate = (newOrder) => {
-    form.reveal = newOrder;
-};
-const revealNewContent = (content) => {
-    form.reveal = content;
-    fetchViewData();
-};
-const scoringUpdate = (newOrder) => {
-    form.scoring = newOrder;
-};
-const scoringNewContent = (content) => {
-    form.scoring = content;
-    fetchViewData();
-};
-const additionalUpdate = (newOrder) => {
-    form.additional = newOrder;
-};
-const additionalNewContent = (content) => {
-    form.additional = content;
-    fetchViewData();
-};
-const changeNotesUpdate = (newOrder) => {
-    form.change_notes = newOrder;
-};
-const changeNotesNewContent = (content) => {
-    form.change_notes = content;
-    fetchViewData();
 };
 </script>
 
@@ -321,58 +266,42 @@ const changeNotesNewContent = (content) => {
                     <TabsContent value="content" force-mount class="data-[state=inactive]:hidden">
                         <div class="grid w-full items-center gap-4 pt-4">
                             <div class="flex flex-col space-y-1.5">
-                                <DraggableContent
-                                    v-if="viewData"
-                                    @update:content-order="prerequisitesUpdate"
-                                    @update:new-content="prerequisitesNewContent"
-                                    :content="viewData.prerequisites ?? []"
+                                <RichContentEditor
+                                    v-model="form.prerequisites"
                                     label="Prerequisites"
                                     :indices="props.indices"
                                     :sections="props.sections"
                                     :pages="props.pages"
-                                    :key="viewData.prerequisites"
                                 />
                                 <InputError :message="form.errors.prerequisites" />
                             </div>
                             <div class="flex flex-col space-y-1.5">
-                                <DraggableContent
-                                    v-if="viewData"
-                                    @update:content-order="revealUpdate"
-                                    @update:new-content="revealNewContent"
-                                    :content="viewData.reveal ?? []"
+                                <RichContentEditor
+                                    v-model="form.reveal"
                                     label="Reveal"
                                     :indices="props.indices"
                                     :sections="props.sections"
                                     :pages="props.pages"
-                                    :key="viewData.reveal"
                                 />
                                 <InputError :message="form.errors.reveal" />
                             </div>
                             <div class="flex flex-col space-y-1.5">
-                                <DraggableContent
-                                    v-if="viewData"
-                                    @update:content-order="scoringUpdate"
-                                    @update:new-content="scoringNewContent"
-                                    :content="viewData.scoring ?? []"
+                                <RichContentEditor
+                                    v-model="form.scoring"
                                     label="Scoring"
                                     :indices="props.indices"
                                     :sections="props.sections"
                                     :pages="props.pages"
-                                    :key="viewData.scoring"
                                 />
                                 <InputError :message="form.errors.scoring" />
                             </div>
                             <div class="flex flex-col space-y-1.5">
-                                <DraggableContent
-                                    v-if="viewData"
-                                    @update:content-order="additionalUpdate"
-                                    @update:new-content="additionalNewContent"
-                                    :content="viewData.additional ?? []"
+                                <RichContentEditor
+                                    v-model="form.additional"
                                     label="Additional"
                                     :indices="props.indices"
                                     :sections="props.sections"
                                     :pages="props.pages"
-                                    :key="viewData.additional"
                                 />
                                 <InputError :message="form.errors.additional" />
                             </div>
@@ -425,16 +354,13 @@ const changeNotesNewContent = (content) => {
                                 class="flex flex-col space-y-1.5"
                                 v-if="(props.scheme && props.scheme?.published_at) || props.scheme?.approval?.change_notes"
                             >
-                                <DraggableContent
-                                    v-if="viewData"
-                                    @update:content-order="changeNotesUpdate"
-                                    @update:new-content="changeNotesNewContent"
-                                    :content="viewData.change_notes ?? []"
+                                <RichContentEditor
+                                    v-model="form.change_notes"
                                     label="Change Notes"
+                                    compact
                                     :indices="props.indices"
                                     :sections="props.sections"
                                     :pages="props.pages"
-                                    :key="viewData.change_notes"
                                 />
                                 <InputError :message="form.errors.change_notes" />
                             </div>

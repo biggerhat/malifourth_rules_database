@@ -29,7 +29,7 @@ const props = defineProps({
 
 <template>
     <div class="container mx-auto mt-6">
-        <Alert :variant="props.messageType ? props.messageType : 'default'">
+        <Alert :variant="(props.messageType as 'default' | 'destructive') || 'default'">
             <CircleAlert class="h-4 w-4" />
             <AlertTitle v-if="props.messageTitle">{{ messageTitle }}</AlertTitle>
             <AlertDescription>

@@ -130,12 +130,12 @@ const pageParam = ref(props.slug);
 
 const previousPageTitle = computed(() => {
     if (!props.previous_page) return null;
-    return props.pages.find((p) => p.slug === props.previous_page)?.title ?? null;
+    return props.pages.find((p: any) => p.slug === props.previous_page)?.title ?? null;
 });
 
 const nextPageTitle = computed(() => {
     if (!props.next_page) return null;
-    return props.pages.find((p) => p.slug === props.next_page)?.title ?? null;
+    return props.pages.find((p: any) => p.slug === props.next_page)?.title ?? null;
 });
 
 watch(pageParam, (slug) => {

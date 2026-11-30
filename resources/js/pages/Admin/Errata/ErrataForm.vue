@@ -88,7 +88,7 @@ const autosave = useDraftAutosave(`errata:${(props.errata as { slug?: string } |
     'change_notes',
 ]);
 
-const viewData = ref(null);
+const viewData = ref<Record<string, any> | null>(null);
 
 const fetchViewData = () => {
     axios

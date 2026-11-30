@@ -67,12 +67,12 @@ const props = defineProps({
     },
 });
 
-const currentIndex = computed(() => props.seasonPages.findIndex((p) => p.slug === props.seasonPage.slug));
+const currentIndex = computed(() => props.seasonPages.findIndex((p: any) => p.slug === props.seasonPage.slug));
 
-const prevPage = computed(() => (currentIndex.value > 0 ? props.seasonPages[currentIndex.value - 1] : null));
+const prevPage = computed(() => (currentIndex.value > 0 ? (props.seasonPages as any[])[currentIndex.value - 1] : null));
 
 const nextPage = computed(() =>
-    currentIndex.value >= 0 && currentIndex.value < props.seasonPages.length - 1 ? props.seasonPages[currentIndex.value + 1] : null,
+    currentIndex.value >= 0 && currentIndex.value < props.seasonPages.length - 1 ? (props.seasonPages as any[])[currentIndex.value + 1] : null,
 );
 
 const mobilePageSlug = ref(props.seasonPage.slug);

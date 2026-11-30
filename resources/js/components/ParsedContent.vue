@@ -20,11 +20,11 @@ const UnknownTag = {
     render: () => h('span', { style: 'color: red;' }, '[Unknown tag]'),
 };
 
-function resolveComponent(item) {
+function resolveComponent(item: any) {
     if (item.text !== undefined) {
         return {
             props: ['text'],
-            render() {
+            render(this: { text: string }) {
                 return h('span', { innerHTML: this.text });
             },
         };
@@ -34,7 +34,7 @@ function resolveComponent(item) {
     return COMPONENT_MAP[tag] || UnknownTag;
 }
 
-function getProps(item) {
+function getProps(item: any) {
     if (item.text !== undefined) {
         return { text: item.text };
     }

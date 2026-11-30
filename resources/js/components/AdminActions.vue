@@ -88,7 +88,7 @@ const permissionName = computed(() => {
         .toLowerCase();
 });
 
-const viewData = ref(null);
+const viewData = ref<Record<string, any> | null>(null);
 
 const fetchViewData = () => {
     axios.get(props.viewRoute).then((response) => {
@@ -98,7 +98,7 @@ const fetchViewData = () => {
 
 const submitData = ref({
     approved: true,
-    internal_notes: null,
+    internal_notes: null as string | null,
 });
 </script>
 

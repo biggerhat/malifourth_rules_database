@@ -35,10 +35,10 @@ const props = defineProps({
 
 const form = useForm({
     name: '',
-    permissions: [],
+    permissions: [] as string[],
 });
 
-const togglePermission = (permission) => {
+const togglePermission = (permission: string) => {
     for (let i = 0; i < form.permissions.length; i++) {
         if (form.permissions[i] === permission) {
             form.permissions.splice(i, 1);
@@ -52,7 +52,7 @@ const togglePermission = (permission) => {
 onMounted(() => {
     form.name = props.role?.name ?? null;
     if (props.role) {
-        props.role.permissions.forEach((permission) => {
+        props.role.permissions.forEach((permission: { name: string }) => {
             togglePermission(permission.name);
         });
     }

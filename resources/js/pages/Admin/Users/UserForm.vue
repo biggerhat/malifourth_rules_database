@@ -48,7 +48,7 @@ const form = useForm({
     email: '',
     password: '',
     password_confirmation: '',
-    role: null,
+    role: null as any,
 });
 
 onMounted(() => {

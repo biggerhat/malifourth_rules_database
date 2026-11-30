@@ -85,7 +85,7 @@ const autosave = useDraftAutosave(`section:${(props.section as { slug?: string }
     'change_notes',
 ]);
 
-const viewData = ref(null);
+const viewData = ref<Record<string, any> | null>(null);
 
 const fetchViewData = () => {
     axios
@@ -101,7 +101,7 @@ const fetchViewData = () => {
         });
 };
 
-const replaceBrWithNewline = (text) => {
+const replaceBrWithNewline = (text: string) => {
     return text.replace(/<br\s*\/?>/gi, '\n');
 };
 

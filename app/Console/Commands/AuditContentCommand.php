@@ -12,9 +12,10 @@ class AuditContentCommand extends Command
     protected $signature = 'content:audit
         {--export= : Write every non-empty content field to this JSON file (for the JS round-trip test)}
         {--details : List every problem instead of a summary}
-        {--only= : Only audit this model (e.g. Page)}';
+        {--only= : Only audit this model (e.g. Page)}
+        {--all : Include soft-deleted history versions (implied by --export)}';
 
-    protected $description = 'Read-only audit of {{tag}} markup across all content (including soft-deleted history)';
+    protected $description = 'Read-only audit of {{tag}} markup in current and draft content (--all adds soft-deleted history)';
 
     public function handle(): int
     {
@@ -23,6 +24,8 @@ class AuditContentCommand extends Command
         $byCode = [];
         $rows = [];
 
+        $includeHistory = $this->option('all') || $this->option('export');
+
         foreach (ContentFields::MARKUP as $modelClass => $fields) {
             $label = class_basename($modelClass);
 
@@ -30,7 +33,7 @@ class AuditContentCommand extends Command
                 continue;
             }
 
-            $query = in_array(SoftDeletes::class, class_uses_recursive($modelClass), true)
+            $query = $includeHistory && in_array(SoftDeletes::class, class_uses_recursive($modelClass), true)
                 ? $modelClass::withTrashed()
                 : $modelClass::query();
 

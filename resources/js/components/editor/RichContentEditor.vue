@@ -31,16 +31,17 @@ import {
     Underline,
     Undo2,
 } from 'lucide-vue-next';
-import { computed, onBeforeUnmount, provide, ref, toRef, watch } from 'vue';
+import { computed, onBeforeUnmount, provide, ref, watch } from 'vue';
 
 const props = withDefaults(
     defineProps<{
         modelValue?: string | null;
         label?: string;
         placeholder?: string;
-        indices?: LinkableEntity[];
-        pages?: LinkableEntity[];
-        sections?: LinkableEntity[];
+        // Forms default these to `{}` until the server data arrives, so accept either shape.
+        indices?: LinkableEntity[] | Record<string, LinkableEntity>;
+        pages?: LinkableEntity[] | Record<string, LinkableEntity>;
+        sections?: LinkableEntity[] | Record<string, LinkableEntity>;
         /** Smaller editing area, for short fields like change notes. */
         compact?: boolean;
         /** For titles and questions: inline formatting only, Enter does nothing. */
@@ -60,9 +61,11 @@ const props = withDefaults(
 
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>();
 
-const indicesRef = toRef(props, 'indices');
-const sectionsRef = toRef(props, 'sections');
-provide('editorEntities', { sections: sectionsRef, indices: indicesRef });
+const toList = (value: unknown): LinkableEntity[] => (Array.isArray(value) ? value : Object.values((value as object) ?? {}));
+const indexList = computed(() => toList(props.indices));
+const pageList = computed(() => toList(props.pages));
+const sectionList = computed(() => toList(props.sections));
+provide('editorEntities', { sections: sectionList, indices: indexList });
 
 // --- Loading: fall back to source mode when the markup can't be edited visually without changing it ---
 const issues = ref<string[]>(visualEditingIssues(props.modelValue));
@@ -157,7 +160,7 @@ const openDialog = (mode: EntityMode) => {
 };
 
 const titleFor = (kind: EntityKind, slug: string) => {
-    const list = kind === 'section' ? props.sections : kind === 'page' ? props.pages : props.indices;
+    const list = kind === 'section' ? sectionList.value : kind === 'page' ? pageList.value : indexList.value;
     return list.find((e) => e.slug === slug)?.title ?? slug;
 };
 
@@ -408,9 +411,9 @@ const symbolLabel = (tag: string) => tag.replace(/([a-z])([a-z]+)/, (_, a, b) =>
         <EntityDialog
             v-model:open="dialogOpen"
             :mode="dialogMode"
-            :sections="sections"
-            :pages="pages"
-            :indices="indices"
+            :sections="sectionList"
+            :pages="pageList"
+            :indices="indexList"
             :initial-url="initialUrl"
             @select="onSelect"
             @remove="removeLink"

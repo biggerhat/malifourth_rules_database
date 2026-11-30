@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Actions\Approvals\CreateApprovalAction;
-use App\Enums\MessageTypeEnum;
+use App\Http\Controllers\Admin\Concerns\HandlesContentActions;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\FaqListResource;
 use App\Http\Resources\IndexListResource;
@@ -19,10 +19,25 @@ use App\Models\Season;
 use App\Models\SeasonPage;
 use App\Models\Section;
 use App\Services\ContentBuilder\ContentBuilder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Inertia\Response;
+use Inertia\ResponseFactory;
 
 class SeasonPageAdminController extends Controller
 {
+    use HandlesContentActions;
+
+    protected string $contentModel = SeasonPage::class;
+
+    protected string $routePrefix = 'admin.season-pages';
+
+    protected string $plural = 'season page(s)';
+
+    protected string $titleColumn = 'title';
+
+    protected bool $bulkDeleteUnpublishedOnly = true;
+
     public function list(Request $request)
     {
         return SeasonPageListResource::collection(
@@ -54,7 +69,7 @@ class SeasonPageAdminController extends Controller
         ];
     }
 
-    public function index(Request $request): \Inertia\Response|\Inertia\ResponseFactory
+    public function index(Request $request): Response|ResponseFactory
     {
         return inertia('Admin/SeasonPages/Index', [
             'seasonPages' => SeasonPage::with('approval', 'batch', 'season')
@@ -64,7 +79,7 @@ class SeasonPageAdminController extends Controller
         ]);
     }
 
-    public function create(Request $request): \Inertia\Response|\Inertia\ResponseFactory
+    public function create(Request $request): Response|ResponseFactory
     {
         return inertia('Admin/SeasonPages/SeasonPageForm', [
             'batches' => Batch::unpublished()->orderBy('id', 'desc')->get(),
@@ -86,10 +101,10 @@ class SeasonPageAdminController extends Controller
         ]);
     }
 
-    public function edit(Request $request, SeasonPage $seasonPage): \Inertia\Response|\Inertia\ResponseFactory
+    public function edit(Request $request, SeasonPage $seasonPage): Response|ResponseFactory
     {
         return inertia('Admin/SeasonPages/SeasonPageForm', [
-            'seasonPage' => $seasonPage->loadMissing('approval'),
+            'seasonPage' => $seasonPage->loadMissing('approval.rejectedBy'),
             'batches' => Batch::unpublished()->orderBy('id', 'desc')->get(),
             'seasons' => SeasonListResource::collection(
                 Season::orderBy('title', 'ASC')->orderBy('id', 'DESC')->get()
@@ -109,89 +124,43 @@ class SeasonPageAdminController extends Controller
         ]);
     }
 
-    public function store(Request $request): \Illuminate\Http\RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
         $seasonPage = $this->validateAndSave($request);
 
         return to_route('admin.season-pages.index')->withMessage($seasonPage->title.' created successfully!');
     }
 
-    public function update(Request $request, SeasonPage $seasonPage): \Illuminate\Http\RedirectResponse
+    public function update(Request $request, SeasonPage $seasonPage): RedirectResponse
     {
         $seasonPage = $this->validateAndSave($request, $seasonPage);
 
         return to_route('admin.season-pages.index')->withMessage($seasonPage->title.' updated successfully!');
     }
 
-    public function delete(Request $request, SeasonPage $seasonPage): \Illuminate\Http\RedirectResponse
+    public function delete(Request $request, SeasonPage $seasonPage): RedirectResponse
     {
-        $name = $seasonPage->title;
-
-        $seasonPage->delete();
-
-        return to_route('admin.season-pages.index')->withMessage($name.' has been deleted.');
+        return $this->deleteItem($seasonPage);
     }
 
-    public function publish(Request $request, SeasonPage $seasonPage): \Illuminate\Http\RedirectResponse
+    public function publish(Request $request, SeasonPage $seasonPage): RedirectResponse
     {
-        try {
-            $seasonPage->publish($request->user());
-        } catch (\Exception $exception) {
-            return redirect()->back()->withMessage($exception->getMessage(), messageType: MessageTypeEnum::destructive);
-        }
-
-        return to_route('admin.season-pages.index')->withMessage($seasonPage->title.' has been published!');
+        return $this->publishItem($request, $seasonPage);
     }
 
-    public function bulkApprove(Request $request): \Illuminate\Http\RedirectResponse
+    public function bulkApprove(Request $request): RedirectResponse
     {
-        $validated = $request->validate(['ids' => ['required', 'array'], 'ids.*' => ['integer']]);
-        $items = SeasonPage::with('approval')->whereIn('id', $validated['ids'])->get();
-        $count = 0;
-
-        foreach ($items as $item) {
-            if ($item->approval && ! $item->approval->approved_at) {
-                $item->approval->update([
-                    'approved_at' => now(),
-                    'approved_by' => $request->user()->id,
-                ]);
-                $count++;
-            }
-        }
-
-        return redirect()->back()->withMessage("{$count} season page(s) approved.");
+        return $this->bulkApproveItems($request);
     }
 
-    public function bulkPublish(Request $request): \Illuminate\Http\RedirectResponse
+    public function bulkPublish(Request $request): RedirectResponse
     {
-        $validated = $request->validate(['ids' => ['required', 'array'], 'ids.*' => ['integer']]);
-        $items = SeasonPage::with('approval')->whereIn('id', $validated['ids'])->get();
-        $count = 0;
-        $errors = [];
-
-        foreach ($items as $item) {
-            try {
-                $item->publish($request->user());
-                $count++;
-            } catch (\Exception $e) {
-                $errors[] = $item->title.': '.$e->getMessage();
-            }
-        }
-
-        $message = "{$count} season page(s) published.";
-        if (! empty($errors)) {
-            $message .= ' Errors: '.implode('; ', $errors);
-        }
-
-        return redirect()->back()->withMessage($message);
+        return $this->bulkPublishItems($request);
     }
 
-    public function bulkDelete(Request $request): \Illuminate\Http\RedirectResponse
+    public function bulkDelete(Request $request): RedirectResponse
     {
-        $validated = $request->validate(['ids' => ['required', 'array'], 'ids.*' => ['integer']]);
-        $count = SeasonPage::whereIn('id', $validated['ids'])->whereNull('published_at')->delete();
-
-        return redirect()->back()->withMessage("{$count} season page(s) deleted.");
+        return $this->bulkDeleteItems($request);
     }
 
     private function validateAndSave(Request $request, ?SeasonPage $seasonPage = null): SeasonPage

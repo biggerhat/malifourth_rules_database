@@ -1,27 +1,14 @@
 <script setup lang="ts">
-import { onMounted } from 'vue';
+import ContentFormShell from '@/components/admin/ContentFormShell.vue';
+import NotesFields from '@/components/admin/NotesFields.vue';
+import { computed, onMounted } from 'vue';
 import { useForm } from '@inertiajs/vue3';
-import { useUnsavedChangesWarning } from '@/composables/useUnsavedChangesWarning';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-    Drawer,
-    DrawerClose,
-    DrawerContent,
-    DrawerDescription,
-    DrawerFooter,
-    DrawerHeader,
-    DrawerTitle,
-    DrawerTrigger,
-} from '@/components/ui/drawer';
-import { Switch } from '@/components/ui/switch';
+import { useDraftAutosave } from '@/composables/useDraftAutosave';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import InputError from '@/components/InputError.vue';
 import { CircleX } from 'lucide-vue-next';
-import { Textarea } from '@/components/ui/textarea';
-import { hasPermission } from '@/composables/hasPermission';
 import { RichContentEditor } from '@/components/editor';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 
@@ -89,10 +76,6 @@ const form = useForm({
     approve_directly: false,
 });
 
-const back = () => {
-    history.back();
-};
-
 onMounted(() => {
     form.title = props.seasonPage?.title ?? '';
     form.season_id = props.seasonPage?.season_id ?? null;
@@ -101,169 +84,101 @@ onMounted(() => {
     form.internal_notes = props.seasonPage?.internal_notes ?? '';
     form.change_notes = props.seasonPage?.published_at ? '' : (props.seasonPage?.approval?.change_notes ?? '');
     form.batch_id = props.seasonPage?.published_at ? null : (props.seasonPage?.batch_id ?? null);
+    autosave.start();
 });
 
-const { markSubmitting } = useUnsavedChangesWarning(form);
+// Local safety net for long edits: offered back if the tab closes before saving.
+const autosave = useDraftAutosave(`seasonPage:${(props.seasonPage as { slug?: string } | null)?.slug ?? 'new'}`, form, [
+    'title',
+    'season_id',
+    'sort_order',
+    'content',
+    'internal_notes',
+    'change_notes',
+]);
 
-const submitSeasonPage = () => {
-    markSubmitting();
-    if (props.seasonPage) {
-        form.post(route('admin.season-pages.update', { seasonPage: props.seasonPage.slug }));
-    } else {
-        form.post(route('admin.season-pages.store'));
-    }
-};
+const submitUrl = computed(() =>
+    props.seasonPage
+        ? route('admin.season-pages.update', { seasonPage: (props.seasonPage as { slug: string }).slug })
+        : route('admin.season-pages.store'),
+);
 </script>
 
 <template>
     <Head title="Season Page Information" />
 
-    <Card>
-        <CardHeader>
-            <CardTitle>Season Page Form</CardTitle>
-            <CardDescription>
-                Create and Edit Season Page Information
-                <span class="text-destructive" v-if="!props.seasonPage"
-                    ><br />Make sure you want an entirely NEW Season Page. <br />
-                    If you just want to update or change an existing Season Page, you need to edit it.</span
-                >
-            </CardDescription>
-        </CardHeader>
-        <CardContent>
-            <form @submit.prevent>
-                <Tabs default-value="details">
-                    <TabsList>
-                        <TabsTrigger value="details">Details</TabsTrigger>
-                        <TabsTrigger value="content">Content</TabsTrigger>
-                        <TabsTrigger value="notes">Notes</TabsTrigger>
-                    </TabsList>
-                    <TabsContent value="details" force-mount class="data-[state=inactive]:hidden">
-                        <div class="grid w-full items-center gap-4 pt-4">
-                            <div class="flex flex-col space-y-1.5">
-                                <Label for="title">Title</Label>
-                                <Input
-                                    id="title"
-                                    type="text"
-                                    required
-                                    autofocus
-                                    :tabindex="1"
-                                    autocomplete="title"
-                                    v-model="form.title"
-                                    placeholder="Season Page Title"
-                                />
-                                <InputError :message="form.errors.title" />
-                            </div>
-                            <div class="flex flex-col space-y-1.5">
-                                <Label for="season_id">Season</Label>
-                                <div class="flex">
-                                    <Select id="season_id" v-model="form.season_id">
-                                        <SelectTrigger class="w-full">
-                                            <SelectValue placeholder="Select Season" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem v-for="season in props.seasons" :value="season.id" :key="season.id">
-                                                {{ season.display_name }}
-                                            </SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                    <CircleX class="my-auto ml-2 text-destructive" v-if="form.season_id" @click="form.season_id = null" />
-                                </div>
-                                <InputError :message="form.errors.season_id" />
-                            </div>
-                            <div class="flex flex-col space-y-1.5">
-                                <Label for="sort_order">Sort Order</Label>
-                                <Input id="sort_order" type="number" min="0" v-model="form.sort_order" placeholder="0" />
-                                <InputError :message="form.errors.sort_order" />
-                            </div>
+    <ContentFormShell
+        label="Season Page"
+        model="season_page"
+        :existing="props.seasonPage"
+        :form="form"
+        :batches="props.batches"
+        :submit-url="submitUrl"
+        :autosave="autosave"
+    >
+        <Tabs default-value="details">
+            <TabsList>
+                <TabsTrigger value="details">Details</TabsTrigger>
+                <TabsTrigger value="content">Content</TabsTrigger>
+                <TabsTrigger value="notes">Notes</TabsTrigger>
+            </TabsList>
+            <TabsContent value="details" force-mount class="data-[state=inactive]:hidden">
+                <div class="grid w-full items-center gap-4 pt-4">
+                    <div class="flex flex-col space-y-1.5">
+                        <Label for="title">Title</Label>
+                        <Input
+                            id="title"
+                            type="text"
+                            required
+                            autofocus
+                            :tabindex="1"
+                            autocomplete="title"
+                            v-model="form.title"
+                            placeholder="Season Page Title"
+                        />
+                        <InputError :message="form.errors.title" />
+                    </div>
+                    <div class="flex flex-col space-y-1.5">
+                        <Label for="season_id">Season</Label>
+                        <div class="flex">
+                            <Select id="season_id" v-model="form.season_id">
+                                <SelectTrigger class="w-full">
+                                    <SelectValue placeholder="Select Season" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem v-for="season in props.seasons" :value="season.id" :key="season.id">
+                                        {{ season.display_name }}
+                                    </SelectItem>
+                                </SelectContent>
+                            </Select>
+                            <CircleX class="my-auto ml-2 text-destructive" v-if="form.season_id" @click="form.season_id = null" />
                         </div>
-                    </TabsContent>
-                    <TabsContent value="content" force-mount class="data-[state=inactive]:hidden">
-                        <div class="grid w-full items-center gap-4 pt-4">
-                            <div class="flex flex-col space-y-1.5">
-                                <RichContentEditor
-                                    v-model="form.content"
-                                    label="Content"
-                                    :indices="props.indices"
-                                    :sections="props.sections"
-                                    :pages="props.pages"
-                                />
-                                <InputError :message="form.errors.content" />
-                            </div>
-                        </div>
-                    </TabsContent>
-                    <TabsContent value="notes" force-mount class="data-[state=inactive]:hidden">
-                        <div class="grid w-full items-center gap-4 pt-4">
-                            <div
-                                class="flex flex-col space-y-1.5"
-                                v-if="(props.seasonPage && props.seasonPage?.published_at) || props.seasonPage?.approval?.change_notes"
-                            >
-                                <RichContentEditor
-                                    v-model="form.change_notes"
-                                    label="Change Notes"
-                                    compact
-                                    :indices="props.indices"
-                                    :sections="props.sections"
-                                    :pages="props.pages"
-                                />
-                                <InputError :message="form.errors.change_notes" />
-                            </div>
-                            <div class="flex flex-col space-y-1.5">
-                                <Label for="internal_notes">Internal Notes</Label>
-                                <Textarea class="min-h-48" id="internal_notes" v-model="form.internal_notes" placeholder="Add Internal Notes" />
-                                <InputError :message="form.errors.internal_notes" />
-                            </div>
-                        </div>
-                    </TabsContent>
-                </Tabs>
-            </form>
-        </CardContent>
-        <CardFooter>
-            <div class="my-auto ml-auto flex">
-                <Drawer>
-                    <DrawerTrigger>
-                        <Button>{{ props.seasonPage ? 'Update' : 'Create' }} Season Page</Button>
-                    </DrawerTrigger>
-                    <DrawerContent class="mx-auto max-w-lg">
-                        <DrawerHeader>
-                            <DrawerTitle>{{ props.seasonPage ? 'Update' : 'Create' }} Season Page</DrawerTitle>
-                            <DrawerDescription>
-                                <div class="container mx-auto mt-2 max-w-lg overflow-y-auto">
-                                    <div class="mb-4 flex">
-                                        <Select id="batch" v-model="form.batch_id">
-                                            <SelectTrigger class="w-full">
-                                                <SelectValue placeholder="Select Batch" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem v-for="batch in props.batches" :value="batch.id" :key="batch.id">
-                                                    {{ batch.title }}
-                                                </SelectItem>
-                                            </SelectContent>
-                                        </Select>
-                                        <CircleX class="my-auto ml-2 text-destructive" v-if="form.batch_id" @click="form.batch_id = null" />
-                                    </div>
-                                    <div class="mb-4 flex items-center space-x-2" v-if="hasPermission('approve_season_page')">
-                                        <Switch id="approve-directly" v-model="form.approve_directly" />
-                                        <Label for="approve-directly">Approve Directly</Label>
-                                    </div>
-                                    <div class="mb-4 flex items-center space-x-2" v-if="hasPermission('publish_season_page')">
-                                        <Switch id="publish-directly" v-model="form.publish_directly" />
-                                        <Label for="publish-directly">Publish Directly</Label>
-                                    </div>
-                                </div>
-                            </DrawerDescription>
-                        </DrawerHeader>
-                        <DrawerFooter class="container grid grid-cols-2">
-                            <Button @click="submitSeasonPage">Submit</Button>
-                            <DrawerClose>
-                                <Button variant="destructive" class="w-full"> Cancel </Button>
-                            </DrawerClose>
-                        </DrawerFooter>
-                    </DrawerContent>
-                </Drawer>
-                <div class="ml-2">
-                    <Button @click="back()" class="my-auto bg-destructive"> Cancel </Button>
+                        <InputError :message="form.errors.season_id" />
+                    </div>
+                    <div class="flex flex-col space-y-1.5">
+                        <Label for="sort_order">Sort Order</Label>
+                        <Input id="sort_order" type="number" min="0" v-model="form.sort_order" placeholder="0" />
+                        <InputError :message="form.errors.sort_order" />
+                    </div>
                 </div>
-            </div>
-        </CardFooter>
-    </Card>
+            </TabsContent>
+            <TabsContent value="content" force-mount class="data-[state=inactive]:hidden">
+                <div class="grid w-full items-center gap-4 pt-4">
+                    <div class="flex flex-col space-y-1.5">
+                        <RichContentEditor
+                            v-model="form.content"
+                            label="Content"
+                            :indices="props.indices"
+                            :sections="props.sections"
+                            :pages="props.pages"
+                        />
+                        <InputError :message="form.errors.content" />
+                    </div>
+                </div>
+            </TabsContent>
+            <TabsContent value="notes" force-mount class="data-[state=inactive]:hidden">
+                <NotesFields :form="form" :existing="props.seasonPage" :indices="props.indices" :sections="props.sections" :pages="props.pages" />
+            </TabsContent>
+        </Tabs>
+    </ContentFormShell>
 </template>

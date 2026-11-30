@@ -20,9 +20,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 
 import { FlexRender, getCoreRowModel, getPaginationRowModel, getFilteredRowModel, useVueTable } from '@tanstack/vue-table';
 import AdminInternalNotes from '@/components/AdminInternalNotes.vue';
-import DraggableContent from '@/components/DraggableContent.vue';
+import { RichContentEditor } from '@/components/editor';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
-import axios from 'axios';
 
 const props = defineProps({
     batch: {
@@ -78,26 +77,7 @@ onMounted(() => {
     form.release_notes = props.batch?.release_notes ?? '';
     form.internal_notes = props.batch?.internal_notes ?? '';
     form.is_public = props.batch?.is_public ?? false;
-    fetchViewData();
 });
-
-const viewData = ref(null);
-
-const fetchViewData = () => {
-    axios.post(route('admin.batches.preview'), { title: form.title, release_notes: form.release_notes }).then((response) => {
-        viewData.value = response.data;
-        viewData.value = JSON.parse(JSON.stringify(response.data));
-    });
-};
-
-const releaseNotesUpdate = (newOrder) => {
-    form.release_notes = newOrder;
-};
-
-const releaseNotesNewContent = (content) => {
-    form.release_notes = content;
-    fetchViewData();
-};
 
 const submit = () => {
     if (props.batch) {
@@ -249,16 +229,12 @@ const table = useVueTable({
                     <TabsContent value="content" force-mount class="data-[state=inactive]:hidden">
                         <div class="grid w-full items-center gap-4 pt-4">
                             <div class="flex flex-col space-y-1.5">
-                                <DraggableContent
-                                    v-if="viewData"
-                                    @update:content-order="releaseNotesUpdate"
-                                    @update:new-content="releaseNotesNewContent"
-                                    :content="viewData.release_notes ?? []"
+                                <RichContentEditor
+                                    v-model="form.release_notes"
                                     label="Release Notes"
                                     :indices="props.indices"
                                     :sections="props.sections"
                                     :pages="props.pages"
-                                    :key="viewData.release_notes"
                                 />
                                 <InputError :message="form.errors.release_notes" />
                             </div>

@@ -183,3 +183,15 @@ it('shares review and unread counts with admins', function () {
     $this->actingAs($approver)->post(route('admin.approvals.notifications.read'));
     expect($approver->fresh()->unreadNotifications)->toHaveCount(0);
 });
+
+it('gives the edit form the change request and who made it', function () {
+    $author = reviewer(['add_page', 'edit_page', 'view_page']);
+    $approver = reviewer(['approve_page']);
+    $page = submitPage($author);
+    $this->actingAs($approver)->post(route('admin.approvals.update', $page->approval), ['approved' => false, 'reason' => 'Needs a source']);
+
+    $this->actingAs($author)->get(route('admin.pages.edit', $page->slug))
+        ->assertInertia(fn ($inertia) => $inertia
+            ->where('page.approval.rejection_reason', 'Needs a source')
+            ->where('page.approval.rejected_by.name', $approver->name));
+});

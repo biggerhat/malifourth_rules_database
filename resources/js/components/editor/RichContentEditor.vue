@@ -31,27 +31,41 @@ import {
     Underline,
     Undo2,
 } from 'lucide-vue-next';
-import { computed, onBeforeUnmount, provide, ref, toRef, watch } from 'vue';
+import { computed, onBeforeUnmount, provide, ref, watch } from 'vue';
 
 const props = withDefaults(
     defineProps<{
         modelValue?: string | null;
         label?: string;
         placeholder?: string;
-        indices?: LinkableEntity[];
-        pages?: LinkableEntity[];
-        sections?: LinkableEntity[];
+        // Forms default these to `{}` until the server data arrives, so accept either shape.
+        indices?: LinkableEntity[] | Record<string, LinkableEntity>;
+        pages?: LinkableEntity[] | Record<string, LinkableEntity>;
+        sections?: LinkableEntity[] | Record<string, LinkableEntity>;
         /** Smaller editing area, for short fields like change notes. */
         compact?: boolean;
+        /** For titles and questions: inline formatting only, Enter does nothing. */
+        singleLine?: boolean;
     }>(),
-    { modelValue: '', label: '', placeholder: 'Start writing…', indices: () => [], pages: () => [], sections: () => [], compact: false },
+    {
+        modelValue: '',
+        label: '',
+        placeholder: 'Start writing…',
+        indices: () => [],
+        pages: () => [],
+        sections: () => [],
+        compact: false,
+        singleLine: false,
+    },
 );
 
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>();
 
-const indicesRef = toRef(props, 'indices');
-const sectionsRef = toRef(props, 'sections');
-provide('editorEntities', { sections: sectionsRef, indices: indicesRef });
+const toList = (value: unknown): LinkableEntity[] => (Array.isArray(value) ? value : Object.values((value as object) ?? {}));
+const indexList = computed(() => toList(props.indices));
+const pageList = computed(() => toList(props.pages));
+const sectionList = computed(() => toList(props.sections));
+provide('editorEntities', { sections: sectionList, indices: indexList });
 
 // --- Loading: fall back to source mode when the markup can't be edited visually without changing it ---
 const issues = ref<string[]>(visualEditingIssues(props.modelValue));
@@ -62,7 +76,10 @@ let lastEmitted = props.modelValue ?? '';
 const editor = useEditor({
     extensions: editorExtensions(props.placeholder),
     content: markupToDoc(props.modelValue) as never,
-    editorProps: { attributes: { 'aria-label': props.label || 'Content', 'aria-multiline': 'true', class: 'rich-content focus:outline-none' } },
+    editorProps: {
+        handleKeyDown: (_view, event) => props.singleLine && event.key === 'Enter',
+        attributes: { 'aria-label': props.label || 'Content', 'aria-multiline': 'true', class: 'rich-content focus:outline-none' },
+    },
     onUpdate({ editor }) {
         const markup = docToMarkup(editor.getJSON() as DocNode);
         lastEmitted = markup;
@@ -79,6 +96,8 @@ watch(
         lastEmitted = value ?? '';
         source.value = lastEmitted;
         issues.value = visualEditingIssues(lastEmitted);
+        // Forms usually fill their fields after mounting, so this is where unsafe content is caught too.
+        sourceMode.value = issues.value.length > 0;
         editor.value?.commands.setContent(markupToDoc(lastEmitted) as never, { emitUpdate: false });
     },
 );
@@ -141,7 +160,7 @@ const openDialog = (mode: EntityMode) => {
 };
 
 const titleFor = (kind: EntityKind, slug: string) => {
-    const list = kind === 'section' ? props.sections : kind === 'page' ? props.pages : props.indices;
+    const list = kind === 'section' ? sectionList.value : kind === 'page' ? pageList.value : indexList.value;
     return list.find((e) => e.slug === slug)?.title ?? slug;
 };
 
@@ -238,7 +257,7 @@ const symbolLabel = (tag: string) => tag.replace(/([a-z])([a-z]+)/, (_, a, b) =>
                     /></ToolbarButton>
                     <span class="mx-1 h-5 w-px bg-border" />
 
-                    <select v-model="blockType" aria-label="Paragraph style" class="h-8 rounded border bg-background px-1 text-sm">
+                    <select v-if="!singleLine" v-model="blockType" aria-label="Paragraph style" class="h-8 rounded border bg-background px-1 text-sm">
                         <option value="p">Paragraph</option>
                         <option value="h2">Heading 2</option>
                         <option value="h3">Heading 3</option>
@@ -271,47 +290,49 @@ const symbolLabel = (tag: string) => tag.replace(/([a-z])([a-z]+)/, (_, a, b) =>
                     <ToolbarButton label="Clear formatting" @click="clearFormatting"><RemoveFormatting class="h-4 w-4" /></ToolbarButton>
                     <span class="mx-1 h-5 w-px bg-border" />
 
-                    <ToolbarButton label="Bulleted list" :active="is('bulletList')" @click="chain().toggleBulletList().run()"
-                        ><List class="h-4 w-4"
-                    /></ToolbarButton>
-                    <ToolbarButton label="Numbered list" :active="is('orderedList')" @click="chain().toggleOrderedList().run()"
-                        ><ListOrdered class="h-4 w-4"
-                    /></ToolbarButton>
-                    <ToolbarButton label="Quote" :active="is('blockquote')" @click="chain().toggleBlockquote().run()"
-                        ><Quote class="h-4 w-4"
-                    /></ToolbarButton>
-                    <ToolbarButton label="Horizontal line" @click="chain().setHorizontalRule().run()"><Minus class="h-4 w-4" /></ToolbarButton>
-                    <ToolbarButton
-                        label="Insert table"
-                        :active="is('table')"
-                        @click="chain().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()"
-                    >
-                        <TableIcon class="h-4 w-4" />
-                    </ToolbarButton>
-                    <span class="mx-1 h-5 w-px bg-border" />
+                    <template v-if="!singleLine">
+                        <ToolbarButton label="Bulleted list" :active="is('bulletList')" @click="chain().toggleBulletList().run()"
+                            ><List class="h-4 w-4"
+                        /></ToolbarButton>
+                        <ToolbarButton label="Numbered list" :active="is('orderedList')" @click="chain().toggleOrderedList().run()"
+                            ><ListOrdered class="h-4 w-4"
+                        /></ToolbarButton>
+                        <ToolbarButton label="Quote" :active="is('blockquote')" @click="chain().toggleBlockquote().run()"
+                            ><Quote class="h-4 w-4"
+                        /></ToolbarButton>
+                        <ToolbarButton label="Horizontal line" @click="chain().setHorizontalRule().run()"><Minus class="h-4 w-4" /></ToolbarButton>
+                        <ToolbarButton
+                            label="Insert table"
+                            :active="is('table')"
+                            @click="chain().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()"
+                        >
+                            <TableIcon class="h-4 w-4" />
+                        </ToolbarButton>
+                        <span class="mx-1 h-5 w-px bg-border" />
 
-                    <ToolbarButton
-                        label="Align left"
-                        :active="
-                            is('paragraph', { textAlign: 'left' }) ||
-                            (!is('paragraph', { textAlign: 'center' }) && !is('paragraph', { textAlign: 'right' }))
-                        "
-                        @click="alignment('left')"
-                        ><AlignLeft class="h-4 w-4"
-                    /></ToolbarButton>
-                    <ToolbarButton
-                        label="Center"
-                        :active="is('paragraph', { textAlign: 'center' }) || is('heading', { textAlign: 'center' })"
-                        @click="alignment('center')"
-                        ><AlignCenter class="h-4 w-4"
-                    /></ToolbarButton>
-                    <ToolbarButton
-                        label="Align right"
-                        :active="is('paragraph', { textAlign: 'right' }) || is('heading', { textAlign: 'right' })"
-                        @click="alignment('right')"
-                        ><AlignRight class="h-4 w-4"
-                    /></ToolbarButton>
-                    <span class="mx-1 h-5 w-px bg-border" />
+                        <ToolbarButton
+                            label="Align left"
+                            :active="
+                                is('paragraph', { textAlign: 'left' }) ||
+                                (!is('paragraph', { textAlign: 'center' }) && !is('paragraph', { textAlign: 'right' }))
+                            "
+                            @click="alignment('left')"
+                            ><AlignLeft class="h-4 w-4"
+                        /></ToolbarButton>
+                        <ToolbarButton
+                            label="Center"
+                            :active="is('paragraph', { textAlign: 'center' }) || is('heading', { textAlign: 'center' })"
+                            @click="alignment('center')"
+                            ><AlignCenter class="h-4 w-4"
+                        /></ToolbarButton>
+                        <ToolbarButton
+                            label="Align right"
+                            :active="is('paragraph', { textAlign: 'right' }) || is('heading', { textAlign: 'right' })"
+                            @click="alignment('right')"
+                            ><AlignRight class="h-4 w-4"
+                        /></ToolbarButton>
+                        <span class="mx-1 h-5 w-px bg-border" />
+                    </template>
 
                     <ToolbarButton
                         label="Link"
@@ -323,7 +344,9 @@ const symbolLabel = (tag: string) => tag.replace(/([a-z])([a-z]+)/, (_, a, b) =>
                     <ToolbarButton label="Tooltip" :active="is('indexTooltip')" @click="openDialog('tooltip')"
                         ><MessageSquareText class="h-4 w-4"
                     /></ToolbarButton>
-                    <ToolbarButton label="Embed section or index" @click="openDialog('embed')"><FileText class="h-4 w-4" /></ToolbarButton>
+                    <ToolbarButton v-if="!singleLine" label="Embed section or index" @click="openDialog('embed')"
+                        ><FileText class="h-4 w-4"
+                    /></ToolbarButton>
                     <ToolbarButton label="Symbols" :active="symbolsOpen" @click="symbolsOpen = !symbolsOpen">
                         <span class="font-[symbolFont] text-lg leading-none">c</span>
                     </ToolbarButton>
@@ -388,9 +411,9 @@ const symbolLabel = (tag: string) => tag.replace(/([a-z])([a-z]+)/, (_, a, b) =>
         <EntityDialog
             v-model:open="dialogOpen"
             :mode="dialogMode"
-            :sections="sections"
-            :pages="pages"
-            :indices="indices"
+            :sections="sectionList"
+            :pages="pageList"
+            :indices="indexList"
             :initial-url="initialUrl"
             @select="onSelect"
             @remove="removeLink"

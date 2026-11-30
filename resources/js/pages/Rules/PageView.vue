@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import OldVersionNotice from '@/components/OldVersionNotice.vue';
+import type { VersionChange } from '@/types/review';
+import type { PropType } from 'vue';
 import ContentReferences from '@/components/ContentReferences.vue';
 import ParsedContent from '@/components/ParsedContent.vue';
 import ScrollToTop from '@/components/ScrollToTop.vue';
 import SeoHead from '@/components/SeoHead.vue';
-import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Link, router } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 import { ChevronLeft, ChevronRight } from 'lucide-vue-next';
@@ -115,6 +117,13 @@ const props = defineProps({
             return null;
         },
     },
+    changes: {
+        type: Array as PropType<VersionChange[]>,
+        required: false,
+        default() {
+            return [];
+        },
+    },
 });
 
 const pageParam = ref(props.slug);
@@ -177,12 +186,12 @@ const breadcrumbLd = computed(() => ({
             </div>
         </div>
         <div :class="props.viewing_old_version ? '' : 'lg:col-span-6 print:col-span-full!'">
-            <Alert v-if="props.viewing_old_version" variant="destructive" class="mb-4 print:hidden">
-                <AlertDescription>
-                    You are viewing an older version of this content.
-                    <Link :href="props.current_version_url" class="ml-1 font-medium underline">View the current version &rarr;</Link>
-                </AlertDescription>
-            </Alert>
+            <OldVersionNotice
+                v-if="props.viewing_old_version"
+                :current-version-url="props.current_version_url"
+                :changes="props.changes"
+                class="mb-4"
+            />
             <div v-if="!props.viewing_old_version" class="mx-2 mb-4 block lg:hidden print:hidden">
                 <Select v-model="pageParam">
                     <SelectTrigger class="w-full">

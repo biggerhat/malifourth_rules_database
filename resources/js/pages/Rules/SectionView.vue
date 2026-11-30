@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import OldVersionNotice from '@/components/OldVersionNotice.vue';
+import type { VersionChange } from '@/types/review';
+import type { PropType } from 'vue';
 import ContentReferences from '@/components/ContentReferences.vue';
 import ParsedContent from '@/components/ParsedContent.vue';
 import ScrollToTop from '@/components/ScrollToTop.vue';
 import SeoHead from '@/components/SeoHead.vue';
-import { Alert, AlertDescription } from '@/components/ui/alert';
 
 const props = defineProps({
     title: {
@@ -76,6 +78,13 @@ const props = defineProps({
             return null;
         },
     },
+    changes: {
+        type: Array as PropType<VersionChange[]>,
+        required: false,
+        default() {
+            return [];
+        },
+    },
 });
 </script>
 
@@ -88,12 +97,7 @@ const props = defineProps({
     />
 
     <div class="text-md mx-auto max-w-5xl px-2 leading-6 text-foreground sm:px-4">
-        <Alert v-if="props.viewing_old_version" variant="destructive" class="mb-4">
-            <AlertDescription>
-                You are viewing an older version of this content.
-                <Link :href="props.current_version_url" class="ml-1 font-medium underline">View the current version &rarr;</Link>
-            </AlertDescription>
-        </Alert>
+        <OldVersionNotice v-if="props.viewing_old_version" :current-version-url="props.current_version_url" :changes="props.changes" class="mb-4" />
         <div class="mx-auto w-full max-w-2xl py-4 text-center">
             <img src="/Images/page_banner_top.webp" alt="" width="576" height="50" class="mx-auto w-40 opacity-90 sm:w-48" />
             <h1 class="my-1 font-[family-name:var(--font-display)] text-2xl font-medium text-balance sm:text-3xl" v-html="props.title"></h1>

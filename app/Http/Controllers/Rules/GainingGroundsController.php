@@ -9,6 +9,7 @@ use App\Models\SeasonPage;
 use App\Models\Strategy;
 use App\Services\ContentBuilder\ContentBuilder;
 use App\Services\ContentReferencesService;
+use App\Support\VersionDiff;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 
@@ -269,6 +270,7 @@ class GainingGroundsController extends Controller
             'schemes' => [],
             'references' => ContentReferencesService::getForModel($season),
             'viewing_old_version' => true,
+            'changes' => VersionDiff::between($season, $currentVersion),
             'current_version_url' => route('rules.gaining-grounds.season', $currentVersion->slug),
         ]);
     }
@@ -308,6 +310,7 @@ class GainingGroundsController extends Controller
             ],
             'references' => ContentReferencesService::getForModel($strategy),
             'viewing_old_version' => true,
+            'changes' => VersionDiff::between($strategy, $currentVersion),
             'current_version_url' => route('rules.gaining-grounds.strategy', $currentVersion->slug),
         ]);
     }
@@ -393,6 +396,7 @@ class GainingGroundsController extends Controller
             'seasonPages' => [],
             'references' => ContentReferencesService::getForModel($seasonPage),
             'viewing_old_version' => true,
+            'changes' => VersionDiff::between($seasonPage, $currentVersion),
             'current_version_url' => route('rules.gaining-grounds.season-page', [$currentVersion->season?->slug ?? $season->slug, $currentVersion->slug]),
         ]);
     }
@@ -431,6 +435,7 @@ class GainingGroundsController extends Controller
             'next_schemes' => [],
             'references' => ContentReferencesService::getForModel($scheme),
             'viewing_old_version' => true,
+            'changes' => VersionDiff::between($scheme, $currentVersion),
             'current_version_url' => route('rules.gaining-grounds.scheme', $currentVersion->slug),
         ]);
     }

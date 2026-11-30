@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import OldVersionNotice from '@/components/OldVersionNotice.vue';
+import type { VersionChange } from '@/types/review';
+import type { PropType } from 'vue';
 import ContentReferences from '@/components/ContentReferences.vue';
 import ParsedContent from '@/components/ParsedContent.vue';
 import ScrollToTop from '@/components/ScrollToTop.vue';
 import SeoHead from '@/components/SeoHead.vue';
-import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 import { ChevronLeft, ExternalLink, Search } from 'lucide-vue-next';
@@ -43,6 +45,13 @@ const props = defineProps({
         required: false,
         default() {
             return null;
+        },
+    },
+    changes: {
+        type: Array as PropType<VersionChange[]>,
+        required: false,
+        default() {
+            return [];
         },
     },
 });
@@ -160,12 +169,12 @@ onMounted(() => {
 
         <!-- ─── Main Content Column ─── -->
         <div :class="isListMode && !props.viewing_old_version ? 'lg:col-span-6' : ''">
-            <Alert v-if="props.viewing_old_version" variant="destructive" class="mb-4">
-                <AlertDescription>
-                    You are viewing an older version of this content.
-                    <Link :href="props.current_version_url" class="ml-1 font-medium underline">View the current version &rarr;</Link>
-                </AlertDescription>
-            </Alert>
+            <OldVersionNotice
+                v-if="props.viewing_old_version"
+                :current-version-url="props.current_version_url"
+                :changes="props.changes"
+                class="mb-4"
+            />
 
             <!-- Mobile: Category dropdown -->
             <div v-if="isListMode && !props.viewing_old_version" class="mb-4 lg:hidden">

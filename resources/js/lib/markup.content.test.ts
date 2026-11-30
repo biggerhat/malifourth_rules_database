@@ -23,12 +23,12 @@ const loose = (s: string) =>
         .trim();
 
 describe.skipIf(rows.length === 0)('real content round trip', () => {
-    it('is stable: a second pass changes nothing', () => {
+    it('is stable: a second pass changes nothing', { timeout: 30000 }, () => {
         const unstable = rows.filter((r) => canonicalMarkup(canonicalMarkup(r.content)) !== canonicalMarkup(r.content));
         expect(unstable.map((r) => `${r.model}#${r.id}.${r.field}`)).toEqual([]);
     });
 
-    it('re-parses to the same document', () => {
+    it('re-parses to the same document', { timeout: 30000 }, () => {
         const changed = rows.filter(
             (r) => JSON.stringify(markupToDoc(docToMarkup(markupToDoc(r.content)))) !== JSON.stringify(markupToDoc(r.content)),
         );

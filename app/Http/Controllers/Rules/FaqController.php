@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Faq;
 use App\Services\ContentBuilder\ContentBuilder;
 use App\Services\ContentReferencesService;
+use App\Support\VersionDiff;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -88,6 +89,7 @@ class FaqController extends Controller
             'faq' => $this->serializeFaq($faq, $answer),
             'references' => ContentReferencesService::getForModel($faq),
             'viewing_old_version' => true,
+            'changes' => VersionDiff::between($faq, $currentVersion),
             'current_version_url' => route('rules.faq.view', $currentVersion->slug),
         ]);
     }

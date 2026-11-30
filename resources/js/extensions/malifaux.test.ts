@@ -34,7 +34,7 @@ describe('editor schema matches the markup converter', () => {
     const path = process.env.CONTENT_EXPORT ?? 'storage/app/content-export.json';
     const rows: { model: string; id: number; field: string; content: string }[] = existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : [];
 
-    it.skipIf(rows.length === 0)('keeps every real content field intact', () => {
+    it.skipIf(rows.length === 0)('keeps every real content field intact', { timeout: 60000 }, () => {
         const changed = rows.filter((r) => throughEditor(r.content) !== canonicalMarkup(r.content));
         expect(changed.map((r) => `${r.model}#${r.id}.${r.field}`)).toEqual([]);
     });

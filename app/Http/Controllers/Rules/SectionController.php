@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Section;
 use App\Services\ContentBuilder\ContentBuilder;
 use App\Services\ContentReferencesService;
+use App\Support\VersionDiff;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -39,6 +40,7 @@ class SectionController extends Controller
 
         return $this->renderSection($section, [
             'viewing_old_version' => true,
+            'changes' => VersionDiff::between($section, $currentVersion),
             'current_version_url' => route('rules.section.view', $currentVersion->slug),
         ]);
     }

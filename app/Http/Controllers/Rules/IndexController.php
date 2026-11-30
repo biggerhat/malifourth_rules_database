@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Index;
 use App\Services\ContentBuilder\ContentBuilder;
 use App\Services\ContentReferencesService;
+use App\Support\VersionDiff;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -63,6 +64,7 @@ class IndexController extends Controller
 
         return $this->renderIndex($index, [
             'viewing_old_version' => true,
+            'changes' => VersionDiff::between($index, $currentVersion),
             'current_version_url' => route('rules.index.view', $currentVersion->slug),
         ]);
     }

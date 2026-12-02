@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted } from 'vue';
+import { onMounted, PropType } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -21,7 +21,7 @@ import { LoaderCircle, ChevronsUpDown, Check, CircleX, Search } from 'lucide-vue
 
 const props = defineProps({
     user: {
-        type: [Object, Array],
+        type: Object as PropType<any>,
         required: false,
         default() {
             return null;
@@ -35,7 +35,7 @@ const props = defineProps({
         },
     },
     roles: {
-        type: [Object, Array],
+        type: Object as PropType<any>,
         required: false,
         default() {
             return {};
@@ -48,7 +48,7 @@ const form = useForm({
     email: '',
     password: '',
     password_confirmation: '',
-    role: null,
+    role: null as any,
 });
 
 onMounted(() => {

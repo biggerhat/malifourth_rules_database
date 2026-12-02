@@ -13,7 +13,7 @@ import { FlexRender, getCoreRowModel, getPaginationRowModel, getFilteredRowModel
 import { hasPermission } from '@/composables/hasPermission';
 import AdminInternalNotes from '@/components/AdminInternalNotes.vue';
 
-const columns: ColumnDef<Batches>[] = [
+const columns: ColumnDef<Record<string, any>>[] = [
     {
         accessorKey: 'title',
         header: () => h('div', {}, 'Batch'),
@@ -86,7 +86,7 @@ const columns: ColumnDef<Batches>[] = [
 ];
 
 const props = defineProps<{
-    batches: TData[];
+    batches: Record<string, any>[];
 }>();
 
 const globalFilter = ref('');

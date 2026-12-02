@@ -11,7 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 
 import { FlexRender, getCoreRowModel, getPaginationRowModel, getFilteredRowModel, useVueTable } from '@tanstack/vue-table';
 
-const columns: ColumnDef<Users>[] = [
+const columns: ColumnDef<Record<string, any>>[] = [
     {
         accessorKey: 'name',
         header: () => h('div', {}, 'User'),
@@ -32,7 +32,7 @@ const columns: ColumnDef<Users>[] = [
         cell: ({ row }) => {
             const roles = row.original.roles;
 
-            return h('div', {}, roles.map((role) => role.name).join(', '));
+            return h('div', {}, roles.map((role: { name: string }) => role.name).join(', '));
         },
     },
     {
@@ -58,7 +58,7 @@ const columns: ColumnDef<Users>[] = [
 ];
 
 const props = defineProps<{
-    users: TData[];
+    users: Record<string, any>[];
 }>();
 
 const globalFilter = ref('');

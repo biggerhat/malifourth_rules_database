@@ -1,5 +1,5 @@
-import { config } from '@vue/test-utils';
-import { vi } from 'vitest';
+import { config, enableAutoUnmount } from '@vue/test-utils';
+import { afterEach, vi } from 'vitest';
 import { h } from 'vue';
 
 // The real app registers Inertia's <Link>/<Head> as globals in app.ts (not per-component
@@ -20,3 +20,7 @@ vi.stubGlobal(
     'route',
     vi.fn((name: string) => `/mock/${name}`),
 );
+
+// Unmount every wrapper after each test so library timers (e.g. the drawer's) are cleared
+// before jsdom is torn down; otherwise they can fire later as "document is not defined".
+enableAutoUnmount(afterEach);

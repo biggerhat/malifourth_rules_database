@@ -33,9 +33,11 @@ class SecurityHeaders
             return $response;
         }
 
-        // Report-only first: collect violations in the browser console without breaking pages.
-        // Promote to `Content-Security-Policy` once a clean run is confirmed in production.
-        $response->headers->set('Content-Security-Policy-Report-Only', implode('; ', [
+        // Report-only by default: violations show in the browser console without breaking pages.
+        // Set CSP_ENFORCE=true (config/security.php) once a clean run is confirmed in production.
+        $header = config('security.csp_enforce') ? 'Content-Security-Policy' : 'Content-Security-Policy-Report-Only';
+
+        $response->headers->set($header, implode('; ', [
             "default-src 'self'",
             "script-src 'self' 'nonce-{$nonce}'",
             "style-src 'self' 'unsafe-inline'",

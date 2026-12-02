@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onMounted } from 'vue';
+import type { LinkableEntity } from '@/types/content';
+import { onMounted, PropType } from 'vue';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import InputError from '@/components/InputError.vue';
@@ -25,35 +26,35 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 
 const props = defineProps({
     batch: {
-        type: [Object, Array],
+        type: Object as PropType<any>,
         required: false,
         default() {
             return null;
         },
     },
     batchables: {
-        type: [Object, Array],
+        type: Object as PropType<any>,
         required: false,
         default() {
             return null;
         },
     },
     indices: {
-        type: [Object, Array],
+        type: Object as PropType<LinkableEntity[] | Record<string, LinkableEntity>>,
         required: false,
         default() {
             return {};
         },
     },
     pages: {
-        type: [Object, Array],
+        type: Object as PropType<LinkableEntity[] | Record<string, LinkableEntity>>,
         required: false,
         default() {
             return {};
         },
     },
     sections: {
-        type: [Object, Array],
+        type: Object as PropType<LinkableEntity[] | Record<string, LinkableEntity>>,
         required: false,
         default() {
             return {};
@@ -87,7 +88,7 @@ const submit = () => {
     }
 };
 
-const columns: ColumnDef<Batches>[] = [
+const columns: ColumnDef<Record<string, any>>[] = [
     {
         accessorKey: 'title',
         header: () => h('div', {}, 'Batch Item'),
@@ -155,11 +156,11 @@ const columns: ColumnDef<Batches>[] = [
                     name: batchable.title,
                     modelName: batchable.model,
                     viewRoute: route(batchable.route_prefix + '.view', batchable.slug),
-                    viewComponent: viewComponent,
-                    editRoute: batchable.published_at ? null : route(batchable.route_prefix + '.edit', batchable.slug),
-                    deleteRoute: batchable.published_at ? null : route(batchable.route_prefix + '.delete', batchable.slug),
+                    viewComponent: viewComponent as never,
+                    editRoute: batchable.published_at ? undefined : route(batchable.route_prefix + '.edit', batchable.slug),
+                    deleteRoute: batchable.published_at ? undefined : route(batchable.route_prefix + '.delete', batchable.slug),
                     approvalRoute: batchable.is_approvable ? route('admin.approvals.update', batchable.approval_id) : null,
-                    publishRoute: null,
+                    publishRoute: undefined,
                 }),
             );
         },

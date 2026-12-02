@@ -25,10 +25,10 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const open = ref(false);
-const commandSearch = ref({});
+const commandSearch = ref<Record<string, any>>({});
 const commandLoading = ref(false);
 
-const commandRoute = (route) => {
+const commandRoute = (route: string) => {
     router.get(route);
     open.value = false;
 };

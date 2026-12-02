@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import type { LinkableEntity } from '@/types/content';
 import draggable from 'vuedraggable';
-import { onMounted, ref } from 'vue';
+import { onMounted, ref, PropType } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import Button from '@/components/ui/button/Button.vue';
@@ -11,7 +12,7 @@ import PageContent from '@/components/PageContent.vue';
 
 const props = defineProps({
     pages: {
-        type: [Object, Array],
+        type: Object as PropType<LinkableEntity[] | Record<string, LinkableEntity>>,
         required: false,
         default() {
             return {};
@@ -19,7 +20,7 @@ const props = defineProps({
     },
 });
 
-const pageList = ref([]);
+const pageList = ref<Record<string, any>[]>([]);
 
 const resetList = () => {
     pageList.value = JSON.parse(JSON.stringify(props.pages));
@@ -42,16 +43,16 @@ const back = () => {
     history.back();
 };
 
-const viewData = ref(null);
+const viewData = ref<Record<string, any> | null>(null);
 
-const fetchViewData = (slug) => {
+const fetchViewData = (slug: string) => {
     axios.get(route('admin.pages.view', slug)).then((response) => {
         viewData.value = response.data;
     });
 };
 
 const saveOrder = () => {
-    router.post(route('admin.pages.order.update'), pageList.value);
+    router.post(route('admin.pages.order.update'), pageList.value as never);
 };
 </script>
 

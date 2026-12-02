@@ -37,9 +37,9 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue']);
 
-const textareaRef = ref(null);
+const textareaRef = ref<HTMLTextAreaElement | null>(null);
 
-function wrap(openTag, closeTag) {
+function wrap(openTag: string, closeTag: string) {
     const el = textareaRef.value;
     if (!el) return;
 
@@ -57,7 +57,7 @@ function wrap(openTag, closeTag) {
     });
 }
 
-function insertSymbol(tag) {
+function insertSymbol(tag: string) {
     const el = textareaRef.value;
     if (!el) return;
 
@@ -97,7 +97,7 @@ function insertSymbol(tag) {
             :placeholder="placeholder"
             :rows="rows"
             class="flex field-sizing-content min-h-16 w-full rounded-md border border-input bg-transparent px-3 py-2 text-base shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
-            @input="emit('update:modelValue', $event.target.value)"
+            @input="emit('update:modelValue', ($event.target as HTMLTextAreaElement).value)"
         ></textarea>
     </div>
 </template>

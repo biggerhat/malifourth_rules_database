@@ -30,3 +30,17 @@ it('includes soft-deleted history and exports fields for the js round-trip test'
     expect($export)->toHaveCount(1)
         ->and($export[0])->toMatchArray(['model' => 'Page', 'id' => $old->id, 'field' => 'content']);
 });
+
+it('skips soft-deleted history by default and includes it with --all', function () {
+    Page::factory()->published()->create(['content' => 'Current {{b}}text{{/b}}']);
+    $old = Page::factory()->published()->create(['content' => '{{b}}never closed']);
+    $old->delete();
+
+    $this->artisan('content:audit', ['--only' => 'Page'])
+        ->expectsOutputToContain('1 content fields: 1 clean, 0 with problems')
+        ->assertSuccessful();
+
+    $this->artisan('content:audit', ['--only' => 'Page', '--all' => true])
+        ->expectsOutputToContain('2 content fields: 1 clean, 1 with problems')
+        ->assertSuccessful();
+});
